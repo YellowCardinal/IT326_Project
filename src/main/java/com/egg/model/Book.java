@@ -3,7 +3,7 @@ package com.egg.model;
 import org.springframework.data.mongodb.core.mapping.Document;
 
 @Document(collection = "books")
-public class Book extends Item {
+public class Book extends Item implements BookOperations {
 
     private String isbn;
     private String title;
