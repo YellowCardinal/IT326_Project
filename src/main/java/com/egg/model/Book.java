@@ -9,14 +9,13 @@ public class Book extends Item implements BookOperations {
     private String title;
     private String author;
 
-    @Override
+    public String getIsbn() { return isbn; }
+    public String getTitle() { return title; }
+    public String getAuthor() { return author; }
+
     public String getBookDetails() {
         return "ISBN: " + isbn
                 + ", Title: " + title
                 + ", Author: " + author;
-    }
-
-    public String getTitle() {
-        return title;
     }
 }

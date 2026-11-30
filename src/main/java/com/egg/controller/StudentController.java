@@ -1,0 +1,57 @@
+package com.egg.controller;
+
+import com.egg.model.Student;
+import com.egg.service.StudentService;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpSession;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RestController;
+
+import java.util.Objects;
+
+@RestController
+public class StudentController {
+    private final StudentService studentService;
+
+    public StudentController(StudentService studentService) {
+        this.studentService = studentService;
+    }
+
+    @PostMapping("/api/student/register")
+    public ResponseEntity<MessageResponse> register(@RequestBody RegistrationRequest request) {
+        StudentService.RegistrationResult result = studentService.register(
+                request.email(), request.firstName(), request.lastName(),
+                request.password(), request.confirmPassword());
+        return ResponseEntity.status(result.status()).body(new MessageResponse(result.message()));
+    }
+
+    @PostMapping("/api/student/login")
+    public ResponseEntity<MessageResponse> studentLogin(
+            @RequestBody LoginRequest login, HttpServletRequest request) {
+        Student student = studentService.findByEmail(login.username());
+        if (student != null
+                && Objects.equals(student.getPassword(), login.password())
+                && Boolean.TRUE.equals(student.getIsBanned())) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                    .body(new MessageResponse("Account disabled"));
+        }
+        if (!studentService.validateCredentials(login.username(), login.password())) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                    .body(new MessageResponse("Invalid username or password"));
+        }
+        String email = login.username().trim().toLowerCase(java.util.Locale.ROOT);
+        HttpSession session = request.getSession(true);
+        session.setAttribute("loggedInAccountEmail", email);
+        session.setAttribute("loggedInAccountRole", "STUDENT");
+        return ResponseEntity.ok(new MessageResponse("Student login successful"));
+    }
+
+    public record LoginRequest(String username, String password) { }
+    public record RegistrationRequest(
+            String email, String firstName, String lastName,
+            String password, String confirmPassword) { }
+    public record MessageResponse(String message) { }
+}

@@ -4,15 +4,20 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Admin Home</title>
+  <style>
+    main { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center; }
+  </style>
 </head>
 <body>
-  <h1>Admin Home</h1>
-  <p id="welcome">Loading account...</p>
-  <p><button type="button">Retrieve disputes</button></p>
-  <p><button type="button">Delete student account</button></p>
-  <p><button type="button">Open report list</button></p>
-  <p><button type="button">Explore books</button></p>
-  <button id="logout-button" type="button">Logout</button>
+  <main>
+    <h1>Admin Home</h1>
+    <p id="welcome">Loading account...</p>
+    <p><button id="disputes-button" type="button">View disputes</button></p>
+    <p><button id="delete-student-button" type="button">Delete student account</button></p>
+    <p><button id="reports-button" type="button">Open report list</button></p>
+    <p><button type="button">Explore books</button></p>
+    <button id="logout-button" type="button">Logout</button>
+  </main>
   <script>
     async function loadAdmin() {
       const response = await fetch('/api/me');
@@ -34,6 +39,18 @@
     document.getElementById('logout-button').addEventListener('click', async () => {
       await fetch('/api/logout', { method: 'POST' });
       window.location.assign('/');
+    });
+
+    document.getElementById('reports-button').addEventListener('click', () => {
+      window.location.assign('/admin-reports');
+    });
+
+    document.getElementById('disputes-button').addEventListener('click', () => {
+      window.location.assign('/admin-disputes');
+    });
+
+    document.getElementById('delete-student-button').addEventListener('click', () => {
+      window.location.assign('/admin-delete-student');
     });
 
     loadAdmin();

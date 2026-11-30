@@ -13,20 +13,12 @@ public class Dispute {
     private String status;
     private String resolution;
 
-    public boolean createDispute(String input) {
-        return false;
-    }
-
-    public boolean updateStatus(String input) {
-        return false;
-    }
-
-    public boolean resolveDispute(String input) {
-        return false;
-    }
-
-    public String getDisputeStatus() {
-        return null;
-    }
+    public String getDisputeId() { return disputeId; }
+    public Transaction getTransaction() { return transaction; }
+    public String getReason() { return reason; }
+    public String getDescription() { return description; }
+    public String getStatus() { return status; }
+    public String getResolution() { return resolution; }
+    public void setResolution(String resolution) { this.resolution = resolution; }
 
 }

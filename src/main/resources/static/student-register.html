@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Student Registration</title>
+  <style>
+    main { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Student Registration</h1>
+    <form id="registration-form">
+      <p><label for="first-name">First name</label><br><input id="first-name" name="firstName" type="text" autocomplete="given-name" required></p>
+      <p><label for="last-name">Last name</label><br><input id="last-name" name="lastName" type="text" autocomplete="family-name" required></p>
+      <p><label for="email">School email</label><br><input id="email" name="email" type="email" autocomplete="email" required></p>
+      <p><label for="password">Password</label><br><input id="password" name="password" type="password" autocomplete="new-password" required></p>
+      <p><label for="confirm-password">Confirm password</label><br><input id="confirm-password" name="confirmPassword" type="password" autocomplete="new-password" required></p>
+      <button type="submit">Create account</button>
+    </form>
+    <p id="response" role="status" aria-live="polite"></p>
+    <p><a href="/student-login">Student Login</a></p>
+  </main>
+  <script>
+    const form = document.getElementById('registration-form');
+    const response = document.getElementById('response');
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      response.textContent = 'Creating account...';
+
+      try {
+        const registrationResponse = await fetch('/api/student/register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            email: form.elements.email.value,
+            firstName: form.elements.firstName.value,
+            lastName: form.elements.lastName.value,
+            password: form.elements.password.value,
+            confirmPassword: form.elements.confirmPassword.value
+          })
+        });
+        const result = await registrationResponse.json();
+        response.textContent = result.message;
+
+      } catch (error) {
+        response.textContent = 'Could not contact the server. Try again.';
+      }
+    });
+  </script>
+</body>
+</html>

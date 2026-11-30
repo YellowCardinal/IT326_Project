@@ -3,6 +3,7 @@ package com.egg.repository;
 import com.egg.model.Student;
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.core.query.Query;
+import org.springframework.data.mongodb.core.query.Update;
 import org.springframework.stereotype.Repository;
 import com.mongodb.client.result.DeleteResult;
 
@@ -55,5 +56,13 @@ public class MongoStudentRepository implements StudentRepository {
         DeleteResult result = mongoTemplate.remove(
                 new Query(where("email").is(email)), Student.class);
         return result.getDeletedCount();
+    }
+
+    @Override
+    public long setBannedByEmail(String email, boolean banned) {
+        return mongoTemplate.updateFirst(
+                new Query(where("email").is(email)),
+                new Update().set("isBanned", banned),
+                Student.class).getModifiedCount();
     }
 }
