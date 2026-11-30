@@ -28,6 +28,12 @@ public class HomeController {
         return ResponseEntity.ok(new ClassPathResource("static/student-login.html"));
     }
 
+    @GetMapping(value = "/student-register", produces = MediaType.TEXT_HTML_VALUE)
+    @ResponseBody
+    public ResponseEntity<Resource> studentRegister() {
+        return ResponseEntity.ok(new ClassPathResource("static/student-register.html"));
+    }
+
     @GetMapping(value = "/admin-login", produces = MediaType.TEXT_HTML_VALUE)
     @ResponseBody
     public ResponseEntity<Resource> adminLogin() {
@@ -44,6 +50,24 @@ public class HomeController {
     @ResponseBody
     public ResponseEntity<Resource> adminHome() {
         return ResponseEntity.ok(new ClassPathResource("static/admin-home.html"));
+    }
+
+    @GetMapping(value = "/admin-reports", produces = MediaType.TEXT_HTML_VALUE)
+    @ResponseBody
+    public ResponseEntity<Resource> adminReports() {
+        return ResponseEntity.ok(new ClassPathResource("static/admin-reports.html"));
+    }
+
+    @GetMapping(value = "/admin-delete-student", produces = MediaType.TEXT_HTML_VALUE)
+    @ResponseBody
+    public ResponseEntity<Resource> adminDeleteStudent() {
+        return ResponseEntity.ok(new ClassPathResource("static/admin-delete-student.html"));
+    }
+
+    @GetMapping(value = "/admin-disputes", produces = MediaType.TEXT_HTML_VALUE)
+    @ResponseBody
+    public ResponseEntity<Resource> adminDisputes() {
+        return ResponseEntity.ok(new ClassPathResource("static/admin-disputes.html"));
     }
 
     @GetMapping("/login")
@@ -66,6 +90,11 @@ public class HomeController {
         return "redirect:/student-login";
     }
 
+    @GetMapping("/student-register.html")
+    public String redirectStudentRegisterHtml() {
+        return "redirect:/student-register";
+    }
+
     @GetMapping("/admin-login.html")
     public String redirectAdminLoginHtml() {
         return "redirect:/admin-login";
@@ -79,5 +108,20 @@ public class HomeController {
     @GetMapping("/admin-home.html")
     public String redirectAdminHomeHtml() {
         return "redirect:/admin-home";
+    }
+
+    @GetMapping("/admin-reports.html")
+    public String redirectAdminReportsHtml() {
+        return "redirect:/admin-reports";
+    }
+
+    @GetMapping("/admin-delete-student.html")
+    public String redirectAdminDeleteStudentHtml() {
+        return "redirect:/admin-delete-student";
+    }
+
+    @GetMapping("/admin-disputes.html")
+    public String redirectAdminDisputesHtml() {
+        return "redirect:/admin-disputes";
     }
 }

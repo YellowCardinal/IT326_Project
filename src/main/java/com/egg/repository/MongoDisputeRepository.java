@@ -15,14 +15,17 @@ import static org.springframework.data.mongodb.core.query.Criteria.where;
 public class MongoDisputeRepository implements DisputeRepository {
 
     private final MongoTemplate mongoTemplate;
+    private final TransactionDisputeSynchronizer synchronizer;
 
-    public MongoDisputeRepository(MongoTemplate mongoTemplate) {
+    public MongoDisputeRepository(
+            MongoTemplate mongoTemplate, TransactionDisputeSynchronizer synchronizer) {
         this.mongoTemplate = mongoTemplate;
+        this.synchronizer = synchronizer;
     }
 
     @Override
     public Dispute save(Dispute dispute) {
-        return mongoTemplate.save(dispute);
+        return synchronizer.saveDispute(dispute);
     }
 
     @Override

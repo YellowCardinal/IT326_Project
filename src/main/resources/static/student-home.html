@@ -4,15 +4,20 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Student Home</title>
+  <style>
+    main { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center; }
+  </style>
 </head>
 <body>
-  <h1>Student Home</h1>
-  <p id="welcome">Loading account...</p>
-  <p><button type="button">Open account profile</button></p>
-  <p><button type="button">Explore books</button></p>
-  <p><button type="button">Sell a book</button></p>
-  <p><button type="button">See transactions</button></p>
-  <button id="logout-button" type="button">Logout</button>
+  <main>
+    <h1>Student Home</h1>
+    <p id="welcome">Loading account...</p>
+    <p><button type="button">Open account profile</button></p>
+    <p><button type="button">Explore books</button></p>
+    <p><button type="button">Sell a book</button></p>
+    <p><button type="button">See transactions</button></p>
+    <button id="logout-button" type="button">Logout</button>
+  </main>
   <script>
     async function loadStudent() {
       const response = await fetch('/api/me');

@@ -18,4 +18,6 @@ public interface StudentRepository {
     long deleteById(String id);
 
     long deleteByEmail(String email);
+
+    long setBannedByEmail(String email, boolean banned);
 }

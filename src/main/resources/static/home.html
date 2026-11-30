@@ -12,6 +12,7 @@
   <main>
     <h1>Reggie Books</h1>
     <p><a id="student-login-link" href="/student-login"><button type="button">Student Login</button></a></p>
+    <p><a id="student-register-link" href="/student-register"><button type="button">Create Student Account</button></a></p>
     <p><a id="admin-login-link" href="/admin-login"><button type="button">Admin Login</button></a></p>
     <button id="logout-button" type="button" hidden>Logout</button>
     <p id="welcome">Welcome</p>
@@ -19,6 +20,7 @@
   <script>
     const welcome = document.getElementById('welcome');
     const studentLoginLink = document.getElementById('student-login-link');
+    const studentRegisterLink = document.getElementById('student-register-link');
     const adminLoginLink = document.getElementById('admin-login-link');
     const logoutButton = document.getElementById('logout-button');
 
@@ -32,6 +34,7 @@
       const student = await response.json();
       welcome.textContent = `Welcome, ${student.firstName} ${student.lastName}`;
       studentLoginLink.hidden = true;
+      studentRegisterLink.hidden = true;
       adminLoginLink.hidden = true;
       logoutButton.hidden = false;
     }

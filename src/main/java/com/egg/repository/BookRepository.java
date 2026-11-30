@@ -13,5 +13,11 @@ public interface BookRepository {
 
     List<Book> findAll();
 
+    Optional<BookReportDetails> findReportDetailsById(String id);
+
     void deleteById(String id);
+
+    record BookReportDetails(
+            String title, String isbn, String author,
+            Double price, String condition, String sellerEmail) { }
 }
