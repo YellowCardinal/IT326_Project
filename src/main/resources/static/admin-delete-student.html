@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Delete Student Account</title>
+  <style>
+    main { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Delete Student Account</h1>
+    <form id="delete-form">
+      <p><label for="email">Student email</label><br><input id="email" name="email" type="email" required></p>
+      <button type="submit">Delete account</button>
+    </form>
+    <p id="response" role="status" aria-live="polite"></p>
+    <p><a href="/admin-home">Back to admin home</a></p>
+  </main>
+  <script>
+    const form = document.getElementById('delete-form');
+    const response = document.getElementById('response');
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const email = form.elements.email.value.trim();
+      if (!window.confirm(`Permanently delete the student account for ${email}?`)) return;
+      response.textContent = 'Deleting account...';
+
+      try {
+        const result = await fetch('/api/admin/delete-student-by-email', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email })
+        });
+        if (result.status === 401) {
+          window.location.assign('/admin-login');
+          return;
+        }
+        const data = await result.json();
+        response.textContent = data.message;
+      } catch (error) {
+        response.textContent = 'Could not contact the server. Try again.';
+      }
+    });
+
+    fetch('/api/me').then(response => {
+      if (!response.ok) window.location.assign('/admin-login');
+      else return response.json();
+    }).then(account => {
+      if (account && account.role !== 'ADMIN') window.location.assign('/admin-login');
+    });
+  </script>
+</body>
+</html>

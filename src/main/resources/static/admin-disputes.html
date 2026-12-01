@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Disputes</title>
+  <style>
+    main { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center; }
+    table { margin: 0 auto; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Disputes</h1>
+    <p id="status">Loading disputes...</p>
+    <h2>Unresolved disputes</h2>
+    <p id="unresolved-empty" hidden>There are no unresolved disputes.</p>
+    <table id="disputes-table" hidden border="1" cellpadding="6">
+      <thead>
+        <tr>
+          <th>Dispute ID</th>
+          <th>Buyer ID</th>
+          <th>Buyer email</th>
+          <th>Seller email</th>
+          <th>Book ID</th>
+          <th>Dispute status</th>
+          <th>Transaction status</th>
+          <th>Reason</th>
+          <th>Description</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody id="disputes-body"></tbody>
+    </table>
+    <h2>Resolved disputes</h2>
+    <p id="resolved-empty" hidden>There are no resolved disputes.</p>
+    <ul id="resolved-list"></ul>
+    <p><a href="/admin-home">Back to admin home</a></p>
+  </main>
+  <script>
+    async function loadDisputes() {
+      const status = document.getElementById('status');
+      try {
+        const response = await fetch('/api/admin/disputes');
+        if (response.status === 401) {
+          window.location.assign('/admin-login');
+          return;
+        }
+        if (!response.ok) throw new Error('Could not load disputes');
+
+        const disputes = await response.json();
+        const body = document.getElementById('disputes-body');
+        let unresolvedCount = 0;
+        let resolvedCount = 0;
+        for (const dispute of disputes) {
+          if (dispute.resolution && dispute.resolution.trim() !== '') {
+            const item = document.createElement('li');
+            item.textContent = `Dispute ${dispute.disputeId}: ${dispute.reason ?? ''} - ${dispute.resolution}`;
+            document.getElementById('resolved-list').appendChild(item);
+            resolvedCount++;
+            continue;
+          }
+
+          const row = document.createElement('tr');
+          for (const value of [
+            dispute.disputeId, dispute.buyerId, dispute.buyerEmail, dispute.sellerEmail,
+            dispute.bookId, dispute.status, dispute.transactionStatus,
+            dispute.reason, dispute.description
+          ]) {
+            const cell = document.createElement('td');
+            cell.textContent = value ?? '';
+            row.appendChild(cell);
+          }
+
+          const actionsCell = document.createElement('td');
+          const refundLabel = dispute.buyerEmail
+            ? `Refund ${dispute.buyerEmail}` : 'Refund buyer';
+          actionsCell.appendChild(makeActionButton(refundLabel, dispute.disputeId, 'REFUND'));
+          actionsCell.appendChild(document.createElement('br'));
+          actionsCell.appendChild(makeActionButton(
+            'Resolve without refund', dispute.disputeId, 'NO_REFUND'));
+          row.appendChild(actionsCell);
+          body.appendChild(row);
+          unresolvedCount++;
+        }
+
+        status.textContent = '';
+        document.getElementById('disputes-table').hidden = unresolvedCount === 0;
+        document.getElementById('unresolved-empty').hidden = unresolvedCount !== 0;
+        document.getElementById('resolved-empty').hidden = resolvedCount !== 0;
+      } catch (error) {
+        status.textContent = 'Could not load disputes.';
+      }
+    }
+
+    function makeActionButton(label, disputeId, action) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = label;
+      button.addEventListener('click', async () => {
+        if (!window.confirm(`${label}?`)) return;
+        button.disabled = true;
+        try {
+          const response = await fetch('/api/admin/disputes/resolve', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ disputeId, action })
+          });
+          if (response.status === 401) {
+            window.location.assign('/admin-login');
+            return;
+          }
+          const result = await response.json();
+          if (!response.ok) throw new Error(result.message);
+          window.location.reload();
+        } catch (error) {
+          document.getElementById('status').textContent = error.message || 'Could not save resolution.';
+          button.disabled = false;
+        }
+      });
+      return button;
+    }
+
+    loadDisputes();
+  </script>
+</body>
+</html>

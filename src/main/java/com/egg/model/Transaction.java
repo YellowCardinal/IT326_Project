@@ -17,23 +17,12 @@ public class Transaction {
     private String transactionStatus;
     private Boolean refunded;
 
-    public boolean processPayment() {
-        return false;
-    }
-
-    public boolean refundPayment() {
-        return false;
-    }
-
-    public boolean completeTransaction() {
-        return false;
-    }
-
-    public boolean cancelTransaction() {
-        return false;
-    }
-
-    public String getTransactionStatus() {
-        return transactionStatus;
-    }
+    public String getTransactionId() { return transactionId; }
+    public String getBuyerId() { return buyerId; }
+    public String getSellerId() { return sellerId; }
+    public String getBookId() { return bookId; }
+    public Double getAmount() { return amount; }
+    public String getPaymentStatus() { return paymentStatus; }
+    public String getTransactionStatus() { return transactionStatus; }
+    public Boolean getRefunded() { return refunded; }
 }

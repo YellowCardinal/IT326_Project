@@ -12,6 +12,12 @@ public class Item {
     private User seller;
     private Boolean isAvailable;
 
+    public String getItemId() { return itemId; }
+    public Double getPrice() { return price; }
+    public String getCondition() { return condition; }
+    public User getSeller() { return seller; }
+    public Boolean getIsAvailable() { return isAvailable; }
+
     public void updatePrice(Double newPrice) {
         this.price = newPrice;
     }

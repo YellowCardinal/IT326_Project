@@ -15,20 +15,4 @@ public class Student extends User {
     public Boolean getIsBanned() { return isBanned; }
     public void setIsBanned(Boolean isBanned) { this.isBanned = isBanned; }
 
-    public boolean placeBookOnSale(Book book) {
-        return false;
-    }
-
-    public boolean removeBookFromSale(String bookId) {
-        return false;
-    }
-
-    public boolean payForBook(String bookId) {
-        return false;
-    }
-
-    public boolean deleteAccount() {
-        return false;
-    }
-
 }

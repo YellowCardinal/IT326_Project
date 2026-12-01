@@ -1,6 +1,9 @@
 package com.egg.repository;
 
 import com.egg.model.Book;
+import com.mongodb.client.MongoCollection;
+import org.bson.Document;
+import org.bson.types.ObjectId;
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.stereotype.Repository;
@@ -33,6 +36,26 @@ public class MongoBookRepository implements BookRepository {
     @Override
     public List<Book> findAll() {
         return mongoTemplate.findAll(Book.class);
+    }
+
+    @Override
+    public Optional<BookReportDetails> findReportDetailsById(String id) {
+        MongoCollection<Document> books = mongoTemplate.getCollection("books");
+        Document document = books.find(new Document("_id", id)).first();
+        if (document == null && ObjectId.isValid(id)) {
+            document = books.find(new Document("_id", new ObjectId(id))).first();
+        }
+        if (document == null) return Optional.empty();
+
+        Document seller = document.get("seller", Document.class);
+        Number price = document.get("price", Number.class);
+        return Optional.of(new BookReportDetails(
+                document.getString("title"),
+                document.getString("isbn"),
+                document.getString("author"),
+                price == null ? null : price.doubleValue(),
+                document.getString("condition"),
+                seller == null ? null : seller.getString("email")));
     }
 
     @Override
