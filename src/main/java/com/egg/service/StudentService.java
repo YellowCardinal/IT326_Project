@@ -68,5 +68,31 @@ public class StudentService {
         return new RegistrationResult(201, "Account Created");
     }
 
-    public record RegistrationResult(int status, String message) { }
+    public UpdateProfileResult updateProfile(
+        String email, String firstName, String lastName) {
+            if(firstName == null || lastName == null || firstName.isBlank() || lastName.isBlank()) {
+                return new UpdateProfileResult(400, "Enter your first and last name");
+            }
+
+            Student student = findByEmail(email);
+
+            if(student == null) {
+                return new UpdateProfileResult(404, "Account not found");
+            }
+
+            if(Boolean.TRUE.equals(student.getIsBanned())) {
+                return new UpdateProfileResult(403, "Account disabled");
+            }
+
+            student.setFirstName(firstName.trim());
+            student.setLastName(lastName.trim());
+
+            studentOperations.save(student);
+
+            return new UpdateProfileResult(200, "Profile updated successfully");
+        }
+
+        public record RegistrationResult(int status, String message) { }
+        public record UpdateProfileResult(int status, String message) { }
+
 }

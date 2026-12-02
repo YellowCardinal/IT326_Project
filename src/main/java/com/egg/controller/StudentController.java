@@ -2,6 +2,8 @@ package com.egg.controller;
 
 import com.egg.model.Student;
 import com.egg.service.StudentService;
+
+import jakarta.mail.Message;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.http.HttpStatus;
@@ -9,6 +11,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.PutMapping;
 
 import java.util.Objects;
 
@@ -49,9 +52,32 @@ public class StudentController {
         return ResponseEntity.ok(new MessageResponse("Student login successful"));
     }
 
+    @PutMapping("/api/student/profile")
+    public ResponseEntity<MessageResponse> updateProfile(
+        @RequestBody UpdateProfileRequest profile, HttpServletRequest request) {
+            HttpSession session = request.getSession(false);
+
+            if(session == null) {
+                return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(new MessageResponse("Not logged in"));
+            }
+
+            String email = (String) session.getAttribute("loggedInAccountEmail");
+            String role = (String) session.getAttribute("loggedInAccountRole");
+
+            if (email == null || !"STUDENT".equals(role)) {
+                return ResponseEntity.status(HttpStatus.FORBIDDEN).body(new MessageResponse("Access denied"));
+            }
+
+            StudentService.UpdateProfileResult result = studentService.updateProfile(email, profile.firstName(), profile.lastName());
+
+            return ResponseEntity.status(result.status()).body(new MessageResponse(result.message()));
+        }
+    
+
     public record LoginRequest(String username, String password) { }
     public record RegistrationRequest(
             String email, String firstName, String lastName,
             String password, String confirmPassword) { }
     public record MessageResponse(String message) { }
+    public record UpdateProfileRequest(String firstName, String lastName) { }
 }
