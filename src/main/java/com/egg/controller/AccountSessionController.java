@@ -36,13 +36,13 @@ public class AccountSessionController {
         if ("STUDENT".equals(role)) {
             return studentRepository.findByEmail(email)
                     .<ResponseEntity<?>>map(student -> ResponseEntity.ok(new AccountProfile(
-                            "STUDENT", student.getFirstName(), student.getLastName())))
+                            "STUDENT", student.getFirstName(), student.getLastName(), student.getEmail())))
                     .orElseGet(() -> expire(session));
         }
         if ("ADMIN".equals(role)) {
             return adminRepository.findByEmail(email)
                     .<ResponseEntity<?>>map(admin -> ResponseEntity.ok(new AccountProfile(
-                            "ADMIN", admin.getFirstName(), admin.getLastName())))
+                            "ADMIN", admin.getFirstName(), admin.getLastName(), admin.getEmail())))
                     .orElseGet(() -> expire(session));
         }
         return expire(session);
@@ -66,6 +66,6 @@ public class AccountSessionController {
                 .body(new MessageResponse("Account not found"));
     }
 
-    public record AccountProfile(String role, String firstName, String lastName) { }
+    public record AccountProfile(String role, String firstName, String lastName, String email) { }
     public record MessageResponse(String message) { }
 }

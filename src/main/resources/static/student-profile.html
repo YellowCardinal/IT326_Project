@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Account Profile</title>
+    <style>
+      main {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        text-align: center;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Account Profile</h1>
+      <p>First Name: <span id="first-name"></span></p>
+      <p>Last Name: <span id="last-name"></span></p>
+      <p>Email: <span id="email"></span></p>
+
+      <p>
+        <button type="button" id="edit-profile-button">Edit profile</button>
+      </p>
+      <p><a href="/student-home">Back to Home</a></p>
+    </main>
+    <script>
+      document
+        .getElementById("edit-profile-button")
+        .addEventListener("click", () => {
+          window.location.assign("/student-edit-profile");
+        });
+
+      async function loadProfile() {
+        const response = await fetch("/api/me");
+
+        if (!response.ok) {
+          window.location.assign("/student-login");
+          return;
+        }
+
+        const account = await response.json();
+
+        if (account.role !== "STUDENT") {
+          window.location.assign(
+            account.role === "ADMIN" ? "/admin-home" : "/student-login"
+          );
+          return;
+        }
+
+        document.getElementById("first-name").textContent = account.firstName;
+        document.getElementById("last-name").textContent = account.lastName;
+        document.getElementById("email").textContent = account.email;
+      }
+
+      loadProfile();
+    </script>
+  </body>
+</html>

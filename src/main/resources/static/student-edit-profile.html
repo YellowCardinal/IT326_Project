@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Edit Profile</title>
+    <style>
+      main {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        text-align: center;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Edit Profile</h1>
+
+      <form id="edit-profile-form">
+        <p>
+          <label for="first-name">First Name:</label>
+          <input type="text" id="first-name" required />
+        </p>
+        <p>
+          <label for="last-name">Last Name:</label>
+          <input type="text" id="last-name" required />
+        </p>
+        <p>
+          <label for="email">University Email:</label>
+          <input type="email" id="email" readonly />
+        </p>
+        <button type="submit">Save Changes</button>
+      </form>
+      <p id="message"></p>
+      <p><a href="/student-profile">Cancel</a></p>
+    </main>
+    <script>
+      document
+        .getElementById("edit-profile-form")
+        .addEventListener("submit", async (event) => {
+          event.preventDefault();
+
+          const firstName = document.getElementById("first-name").value;
+          const lastName = document.getElementById("last-name").value;
+
+          const response = await fetch("/api/student/profile", {
+            method: "PUT",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+              firstName,
+              lastName,
+            }),
+          });
+
+          const result = await response.json();
+
+          if (response.ok) {
+            window.location.assign("/student-profile");
+          } else {
+            document.getElementById("message").textContent = result.message;
+          }
+        });
+
+      async function loadProfile() {
+        const response = await fetch("/api/me");
+
+        if (!response.ok) {
+          window.location.assign("/student-login");
+          return;
+        }
+
+        const account = await response.json();
+
+        if (account.role !== "STUDENT") {
+          window.location.assign(
+            account.role === "ADMIN" ? "/admin-home" : "/student-login"
+          );
+          return;
+        }
+
+        document.getElementById("first-name").value = account.firstName;
+        document.getElementById("last-name").value = account.lastName;
+        document.getElementById("email").value = account.email;
+      }
+      loadProfile();
+    </script>
+  </body>
+</html>
