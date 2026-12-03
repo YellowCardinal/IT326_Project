@@ -1,6 +1,7 @@
 
 package com.egg.repository;
 
+import com.egg.model.Meeting;
 import com.egg.model.Transaction;
 import java.util.List;
 import java.util.Optional;
@@ -14,4 +15,16 @@ public interface TransactionRepository {
     List<Transaction> findAll();
 
     void deleteById(String id);
+
+    // this is for student view page
+
+    List<Transaction> findByBuyerId(String buyerId);
+
+    Optional<String> findBookTitle(String bookId);
+
+    Optional<Meeting> findMeetingByTransactionId(String transactionId);
+
+    // updates copies of transaction and dispute in synchronizer
+    boolean updateTransactionStatus(String transactinoId, String status);
+
 }

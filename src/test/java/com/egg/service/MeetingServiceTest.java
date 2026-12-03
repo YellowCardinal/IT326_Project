@@ -16,7 +16,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.egg.model.Meeting;
-import com.egg.model.MeetingOperations;
+import com.egg.operations.MeetingOperations;
 
 @ExtendWith(MockitoExtension.class)
 class MeetingServiceTest {

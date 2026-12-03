@@ -1,8 +1,7 @@
 package com.egg.service;
 
 import com.egg.model.Meeting;
-import com.egg.model.MeetingOperations;
-// import com.egg.repository.MeetingRepository;
+import com.egg.operations.MeetingOperations;
 
 import java.time.LocalDateTime;
 

@@ -1,0 +1,59 @@
+package com.egg.controller;
+
+import com.egg.service.TransactionService;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpSession;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+@RestController
+public class TransactionController {
+    private final TransactionService transactionService;
+
+    public TransactionController(TransactionService transactionService) {
+        this.transactionService = transactionService;
+    }
+
+    // Fills the table on view-transaction.html with the logged-in student's purchases
+    @GetMapping("/api/transactions")
+    public ResponseEntity<?> myTransactions(HttpServletRequest request) {
+        String email = loggedInStudentEmail(request);
+        if (email == null) return unauthorized();
+        return ResponseEntity.ok(transactionService.getTransactionsForBuyer(email));
+    }
+
+    // The "Confirm pickup" button on each row
+    @PostMapping("/api/transactions/{id}/confirm-pickup")
+    public ResponseEntity<MessageResponse> confirmPickup(
+            @PathVariable String id, HttpServletRequest request) {
+        String email = loggedInStudentEmail(request);
+        if (email == null) return unauthorized();
+
+        // The service must check that this student is the buyer of transaction {id}
+        if (!transactionService.confirmPickup(id, email)) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body(new MessageResponse("Pickup could not be confirmed"));
+        }
+        return ResponseEntity.ok(new MessageResponse("Pickup confirmed"));
+    }
+
+    // Returns the student's email, or null if nobody (or a non-student) is logged in
+    private String loggedInStudentEmail(HttpServletRequest request) {
+        HttpSession session = request.getSession(false);
+        if (session == null || !"STUDENT".equals(session.getAttribute("loggedInAccountRole"))) {
+            return null;
+        }
+        return (String) session.getAttribute("loggedInAccountEmail");
+    }
+
+    private ResponseEntity<MessageResponse> unauthorized() {
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                .body(new MessageResponse("Student login required"));
+    }
+
+    public record MessageResponse(String message) { }
+}

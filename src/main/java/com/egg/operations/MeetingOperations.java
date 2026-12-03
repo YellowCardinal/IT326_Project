@@ -1,8 +1,9 @@
-package com.egg.model;
+package com.egg.operations;
 
 import java.time.LocalDateTime;
 import java.util.UUID;
 
+import com.egg.model.Meeting;
 import com.egg.repository.MeetingRepository;
 
 import org.springframework.stereotype.Component;

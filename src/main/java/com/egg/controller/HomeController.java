@@ -69,6 +69,17 @@ public class HomeController {
         return "redirect:/sell-book";
     }
 
+    @GetMapping(value = "/view-transaction", produces = MediaType.TEXT_HTML_VALUE)
+    @ResponseBody 
+    public ResponseEntity<Resource> viewTransaction() {
+        return ResponseEntity.ok(new ClassPathResource("static/view-transaction.html"));
+    }
+
+    @GetMapping("/view-transaction.html")
+    public String redirectViewTransactionHtml() {
+        return "redirect:/view-transaction";
+    }
+
     @GetMapping(value = "/admin-home", produces = MediaType.TEXT_HTML_VALUE)
     @ResponseBody
     public ResponseEntity<Resource> adminHome() {

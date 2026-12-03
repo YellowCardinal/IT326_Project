@@ -1,4 +1,4 @@
-package com.egg.model;
+package com.egg.operations;
 
 public interface BookOperations {
     String getBookDetails();
