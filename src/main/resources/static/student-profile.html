@@ -34,7 +34,7 @@
         });
 
       async function loadProfile() {
-        const response = await fetch("/api/me");
+        const response = await fetch("/api/student/profile");
 
         if (!response.ok) {
           window.location.assign("/student-login");
