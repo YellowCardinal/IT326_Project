@@ -22,8 +22,8 @@
         <button type="button" id="profile-button">Open account profile</button>
       </p>
       <p><button type="button">Explore books</button></p>
-      <p><button type="button">Sell a book</button></p>
-      <p><button type="button">See transactions</button></p>
+      <p><button type="button" id="sell-book-button">Sell a book</button></p>
+      <p><button type="button" id="view-transaction-button">View transactions</button></p>
       <button id="logout-button" type="button">Logout</button>
     </main>
     <script>
@@ -51,6 +51,18 @@
         .getElementById("profile-button")
         .addEventListener("click", () => {
           window.location.assign("/student-profile");
+        });
+
+      document
+        .getElementById("sell-book-button")
+        .addEventListener("click", () => {
+          window.location.assign("/sell-book");
+        });
+
+      document
+        .getElementById("view-transaction-button")
+        .addEventListener("click", () => {
+          window.location.assign("/view-transaction");
         });
 
       document

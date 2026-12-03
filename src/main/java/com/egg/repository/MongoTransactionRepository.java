@@ -1,6 +1,8 @@
 
 package com.egg.repository;
 
+import com.egg.model.Book;
+import com.egg.model.Meeting;
 import com.egg.model.Transaction;
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.core.query.Query;
@@ -41,5 +43,31 @@ public class MongoTransactionRepository implements TransactionRepository {
     @Override
     public void deleteById(String id) {
         mongoTemplate.remove(new Query(where("_id").is(id)), Transaction.class);
+    }
+
+    // new methods for view-transaction page
+    @Override
+    public List<Transaction> findByBuyerId(String buyerId) {
+        return mongoTemplate.find(Query.query(where("buyerId").is(buyerId)), Transaction.class);
+    }
+
+    @Override
+    public Optional<String> findBookTitle(String bookId) {
+        if (bookId == null) return Optional.empty();
+        return Optional.ofNullable(mongoTemplate.findById(bookId, Book.class))
+                .map(Book::getTitle);
+    }
+
+    @Override
+    public Optional<Meeting> findMeetingByTransactionId(String transactionId) {
+        return mongoTemplate.query(Meeting.class)
+                .matching(Query.query(where("transactionId").is(transactionId)))
+                .first();
+    }
+
+    // Goes through the synchronizer so the copies embedded in disputes stay in sync
+    @Override
+    public boolean updateTransactionStatus(String transactionId, String status) {
+        return synchronizer.updateTransactionStatus(transactionId, status);
     }
 }

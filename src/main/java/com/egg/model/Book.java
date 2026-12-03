@@ -2,6 +2,8 @@ package com.egg.model;
 
 import org.springframework.data.mongodb.core.mapping.Document;
 
+import com.egg.operations.BookOperations;
+
 @Document(collection = "books")
 public class Book extends Item implements BookOperations {
 

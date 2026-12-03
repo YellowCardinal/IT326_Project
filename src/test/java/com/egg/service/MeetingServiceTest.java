@@ -16,8 +16,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.egg.model.Meeting;
-import com.egg.model.MeetingOperations;
-import com.egg.model.Transaction;
+import com.egg.operations.MeetingOperations;
 
 @ExtendWith(MockitoExtension.class)
 class MeetingServiceTest {
@@ -30,12 +29,7 @@ class MeetingServiceTest {
 
     // Helper: builds a meeting that should pass validation
     private Meeting validMeeting() {
-        return new Meeting(
-                "m1",
-                mock(Transaction.class),
-                "Library",
-                LocalDateTime.now().plusDays(1),
-                "SCHEDULED");
+        return new Meeting();
     }
 
     // ---------- validateMeeting ----------

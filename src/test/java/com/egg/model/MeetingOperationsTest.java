@@ -20,6 +20,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import com.egg.operations.MeetingOperations;
 import com.egg.repository.MeetingRepository;
 
 @ExtendWith(MockitoExtension.class)
@@ -32,12 +33,7 @@ class MeetingOperationsTest {
     private MeetingOperations meetingOperations;    // the real class we are testing
 
     private Meeting meetingWithStatus(String status) {
-        return new Meeting(
-                "m1",
-                mock(Transaction.class),
-                "Milner Library",
-                LocalDateTime.now().plusDays(1),
-                status);
+        return new Meeting();
     }
 
     // ---------- scheduleMeeting ----------
