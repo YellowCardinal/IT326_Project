@@ -2,6 +2,7 @@ package com.egg.operations;
 
 import com.egg.model.Dispute;
 import com.egg.repository.DisputeRepository;
+import com.egg.repository.TransactionRepository;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
@@ -10,20 +11,29 @@ import java.util.List;
 public class DisputeOperations {
 
     private final DisputeRepository disputeRepository;
+    private final TransactionRepository transactionRepository;
     private String disputeStatus = "OPEN";
 
-    public DisputeOperations(DisputeRepository disputeRepository) {
+    public DisputeOperations(
+            DisputeRepository disputeRepository, TransactionRepository transactionRepository) {
         this.disputeRepository = disputeRepository;
+        this.transactionRepository = transactionRepository;
     }
 
-    public Boolean createDispute(String input) {
-        if (input == null || input.trim().isEmpty()) {
+    public Boolean createDispute(Dispute dispute) {
+        if (dispute == null
+                || dispute.getTransactionId() == null
+                || dispute.getTransactionId().trim().isEmpty()
+                || dispute.getReason() == null || dispute.getReason().trim().isEmpty()
+                || dispute.getDescription() == null || dispute.getDescription().trim().isEmpty()
+                || transactionRepository.findById(dispute.getTransactionId()).isEmpty()) {
             return false;
         }
 
-        Dispute dispute = new Dispute();
-        dispute.setReason(input.trim());
+        dispute.setReason(dispute.getReason().trim());
+        dispute.setDescription(dispute.getDescription().trim());
         dispute.setStatus("OPEN");
+        dispute.setResolution("");
 
         Dispute saved = disputeRepository.save(dispute);
         if (saved != null) {
