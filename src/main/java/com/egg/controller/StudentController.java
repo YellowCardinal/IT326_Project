@@ -6,12 +6,15 @@ import com.egg.service.StudentService;
 import jakarta.mail.Message;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
+
+import org.apache.catalina.connector.Response;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.GetMapping;
 
 import java.util.Objects;
 
@@ -52,6 +55,35 @@ public class StudentController {
         return ResponseEntity.ok(new MessageResponse("Student login successful"));
     }
 
+    @GetMapping("/api/student/profile")
+    public ResponseEntity<?> retrieveProfile(HttpServletRequest request) {
+        HttpSession session = request.getSession(false);
+
+        if(session == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(new MessageResponse("Not logged in"));
+        }
+
+        String email = (String) session.getAttribute("loggedInAccountEmail");
+        String role = (String) session.getAttribute("loggedInAccountRole");
+
+        if(email == null || !"STUDENT".equals(role)) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body(new MessageResponse("Access denied"));
+        }
+
+        Student student = studentService.findByEmail(email);
+
+        if(student == null) {
+            session.invalidate();
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(new MessageResponse("Account not found"));
+        }
+
+        return ResponseEntity.ok(new AccountProfile(
+            "STUDENT",
+            student.getFirstName(),
+            student.getLastName(),
+            student.getEmail()));
+    }
+
     @PutMapping("/api/student/profile")
     public ResponseEntity<MessageResponse> updateProfile(
         @RequestBody UpdateProfileRequest profile, HttpServletRequest request) {
@@ -80,4 +112,6 @@ public class StudentController {
             String password, String confirmPassword) { }
     public record MessageResponse(String message) { }
     public record UpdateProfileRequest(String firstName, String lastName) { }
+    public record AccountProfile(
+        String role, String firstName, String lastName, String email) {}
 }
