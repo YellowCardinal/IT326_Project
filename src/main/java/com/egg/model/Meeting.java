@@ -8,7 +8,7 @@ import org.springframework.data.mongodb.core.mapping.Document;
 public class Meeting {
     @Id
     private String meetingId;
-    private Transaction transaction;
+    private String transactionId;
     private String location;
     private LocalDateTime dateTime;
     private String status;
@@ -27,9 +27,9 @@ public class Meeting {
      * @param dateTime
      * @param status
      */
-    public Meeting(String meetingId, Transaction transaction, String location, LocalDateTime dateTime, String status){
+    public Meeting(String meetingId, String transactionId, String location, LocalDateTime dateTime, String status){
         this.meetingId = meetingId;
-        this.transaction = transaction;
+        this.transactionId = transactionId;
         this.location = location;
         this.dateTime = dateTime;
         this.status = status;
@@ -40,8 +40,8 @@ public class Meeting {
         this.meetingId = meetingId;
     }
 
-    public void setTransaction(Transaction transaction){
-        this.transaction = transaction;
+    public void setTransaction(String transactionId){
+        this.transactionId = transactionId;
     }
 
     public void setLocation(String location){
@@ -61,8 +61,8 @@ public class Meeting {
         return this.meetingId;
     }
     
-    public Transaction getTransaction(){
-        return this.transaction;
+    public String getTransactionId(){
+        return this.transactionId;
     }
 
     public String getLocation(){

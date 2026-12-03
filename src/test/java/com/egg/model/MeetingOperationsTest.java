@@ -32,12 +32,7 @@ class MeetingOperationsTest {
     private MeetingOperations meetingOperations;    // the real class we are testing
 
     private Meeting meetingWithStatus(String status) {
-        return new Meeting(
-                "m1",
-                mock(Transaction.class),
-                "Milner Library",
-                LocalDateTime.now().plusDays(1),
-                status);
+        return new Meeting();
     }
 
     // ---------- scheduleMeeting ----------
