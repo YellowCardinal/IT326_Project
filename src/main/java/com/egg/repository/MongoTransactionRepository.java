@@ -6,7 +6,10 @@ import com.egg.model.Meeting;
 import com.egg.model.Transaction;
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.core.query.Query;
+import org.springframework.data.mongodb.core.query.Update;
 import org.springframework.stereotype.Repository;
+import com.mongodb.client.result.UpdateResult;
+import org.bson.types.ObjectId;
 
 import java.util.List;
 import java.util.Optional;
@@ -17,17 +20,14 @@ import static org.springframework.data.mongodb.core.query.Criteria.where;
 public class MongoTransactionRepository implements TransactionRepository {
 
     private final MongoTemplate mongoTemplate;
-    private final TransactionDisputeSynchronizer synchronizer;
 
-    public MongoTransactionRepository(
-            MongoTemplate mongoTemplate, TransactionDisputeSynchronizer synchronizer) {
+    public MongoTransactionRepository(MongoTemplate mongoTemplate) {
         this.mongoTemplate = mongoTemplate;
-        this.synchronizer = synchronizer;
     }
 
     @Override
     public Transaction save(Transaction transaction) {
-        return synchronizer.saveTransaction(transaction);
+        return mongoTemplate.save(transaction);
     }
 
     @Override
@@ -68,6 +68,14 @@ public class MongoTransactionRepository implements TransactionRepository {
     // Goes through the synchronizer so the copies embedded in disputes stay in sync
     @Override
     public boolean updateTransactionStatus(String transactionId, String status) {
-        return synchronizer.updateTransactionStatus(transactionId, status);
+        if (transactionId == null || transactionId.isBlank()) return false;
+
+        Object mongoId = ObjectId.isValid(transactionId)
+                ? new ObjectId(transactionId) : transactionId;
+        UpdateResult result = mongoTemplate.updateFirst(
+                Query.query(where("_id").is(mongoId)),
+                new Update().set("transactionStatus", status),
+                Transaction.class);
+        return result.getMatchedCount() > 0;
     }
 }

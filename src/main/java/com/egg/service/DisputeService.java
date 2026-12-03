@@ -17,7 +17,7 @@ public class DisputeService {
         if (dispute == null) {
             return false;
         }
-        if (dispute.getTransaction() == null) {
+        if (dispute.getTransactionId() == null || dispute.getTransactionId().trim().isEmpty()) {
             return false;
         }
         if (dispute.getReason() == null || dispute.getReason().trim().isEmpty()) {
@@ -27,7 +27,7 @@ public class DisputeService {
             return false;
         }
 
-        Boolean created = disputeOperations.createDispute(dispute.getReason());
+        Boolean created = disputeOperations.createDispute(dispute);
         return Boolean.TRUE.equals(created);
     }
 }

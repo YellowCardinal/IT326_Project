@@ -24,7 +24,6 @@ public interface TransactionRepository {
 
     Optional<Meeting> findMeetingByTransactionId(String transactionId);
 
-    // updates copies of transaction and dispute in synchronizer
-    boolean updateTransactionStatus(String transactinoId, String status);
+    boolean updateTransactionStatus(String transactionId, String status);
 
 }

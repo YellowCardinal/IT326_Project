@@ -3,12 +3,11 @@ package com.egg.operations;
 import com.egg.model.Admin;
 import com.egg.model.ReportedBook;
 import com.egg.model.Dispute;
-import com.egg.model.Transaction;
 import com.egg.repository.BookRepository;
 import com.egg.repository.AdminRepository;
 import com.egg.repository.ReportedBookRepository;
 import com.egg.repository.StudentRepository;
-import com.egg.repository.TransactionDisputeSynchronizer;
+import com.egg.repository.TransactionRepository;
 import com.egg.repository.DisputeRepository;
 import org.springframework.stereotype.Component;
 
@@ -23,7 +22,7 @@ public class AdminOperations {
     private final BookRepository bookRepository;
     private final ReportedBookRepository reportedBookRepository;
     private final DisputeRepository disputeRepository;
-    private final TransactionDisputeSynchronizer transactionSynchronizer;
+    private final TransactionRepository transactionRepository;
 
     public AdminOperations(
             AdminRepository adminRepository,
@@ -31,13 +30,13 @@ public class AdminOperations {
             BookRepository bookRepository,
             ReportedBookRepository reportedBookRepository,
             DisputeRepository disputeRepository,
-            TransactionDisputeSynchronizer transactionSynchronizer) {
+            TransactionRepository transactionRepository) {
         this.adminRepository = adminRepository;
         this.studentRepository = studentRepository;
         this.bookRepository = bookRepository;
         this.reportedBookRepository = reportedBookRepository;
         this.disputeRepository = disputeRepository;
-        this.transactionSynchronizer = transactionSynchronizer;
+        this.transactionRepository = transactionRepository;
     }
 
     public Optional<Admin> findAdminByEmail(String email) {
@@ -96,7 +95,9 @@ public class AdminOperations {
     public List<DisputeInfo> getDisputes() {
         return disputeRepository.findAll().stream()
                 .map(dispute -> {
-                    Transaction transaction = dispute.getTransaction();
+                    String transactionId = dispute.getTransactionId();
+                    var transaction = transactionId == null ? null
+                            : transactionRepository.findById(transactionId).orElse(null);
                     String buyerId = transaction == null ? null : transaction.getBuyerId();
                     String buyerEmail = buyerId == null ? "" : studentRepository.findById(buyerId)
                             .map(student -> student.getEmail()).orElse("");
@@ -123,7 +124,9 @@ public class AdminOperations {
         if (dispute == null) return false;
         if (dispute.getResolution() != null && !dispute.getResolution().isBlank()) return false;
 
-        Transaction transaction = dispute.getTransaction();
+        String transactionId = dispute.getTransactionId();
+        var transaction = transactionId == null ? null
+                : transactionRepository.findById(transactionId).orElse(null);
         String buyerId = transaction == null ? null : transaction.getBuyerId();
         String buyerEmail = buyerId == null ? "" : studentRepository.findById(buyerId)
                 .map(student -> student.getEmail()).orElse("");
@@ -139,10 +142,9 @@ public class AdminOperations {
         } else {
             return false;
         }
-        if (transaction == null || transaction.getTransactionId() == null) return false;
+        if (transaction == null) return false;
         disputeRepository.save(dispute);
-        return transactionSynchronizer.updateTransactionStatus(
-                transaction.getTransactionId(), transactionStatus);
+        return transactionRepository.updateTransactionStatus(transactionId, transactionStatus);
     }
 
     public record ReportedBookInfo(
