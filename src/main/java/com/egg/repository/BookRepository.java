@@ -13,7 +13,9 @@ public interface BookRepository {
 
     List<Book> findAll();
 
-    List<Book> findAvailableNotSoldBy(String sellerEmail);
+    List<BookData> findAvailableNotSoldBy(String sellerEmail);
+
+    Optional<BookData> findBookDataById(String id);
 
     Optional<BookReportDetails> findReportDetailsById(String id);
 
@@ -22,4 +24,9 @@ public interface BookRepository {
     record BookReportDetails(
             String title, String isbn, String author,
             Double price, String condition, String sellerEmail) { }
+
+    record BookData(
+            String id, String title, String author, String isbn,
+            Double price, String condition, String description,
+            Boolean isAvailable, String sellerEmail, String sellerFirstName) { }
 }
