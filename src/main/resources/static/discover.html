@@ -20,6 +20,14 @@
       <p>
         <input type="text" id="title-search" placeholder="Enter book title" />
         <button type="button" id="search-title-button">Search by Title</button>
+      </p>
+      <p>
+        <input type="text" id="author-search" placeholder="Enter author name" />
+        <button type="button" id="search-author-button">
+          Search by Author
+        </button>
+      </p>
+      <p>
         <button type="button" id="clear-search-button">Clear Search</button>
       </p>
       <p id="status">Loading books...</p>
@@ -93,14 +101,25 @@
         loadBooks(`/books/search?title=${encodeURIComponent(title)}`);
       }
 
+      function searchByAuthor() {
+        const author = document.getElementById("author-search").value.trim();
+
+        loadBooks(`/books/search/author?author=${encodeURIComponent(author)}`);
+      }
+
       document
         .getElementById("search-title-button")
         .addEventListener("click", searchByTitle);
 
       document
+        .getElementById("search-author-button")
+        .addEventListener("click", searchByAuthor);
+
+      document
         .getElementById("clear-search-button")
         .addEventListener("click", () => {
           document.getElementById("title-search").value = "";
+          document.getElementById("author-search").value = "";
           loadBooks();
         });
 

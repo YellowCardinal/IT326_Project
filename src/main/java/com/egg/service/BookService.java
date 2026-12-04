@@ -70,6 +70,19 @@ public class BookService {
                 .toList();
     }
 
+    public List<BookListing> findBooksByAuthor(String author, String studentEmail) {
+        if(author == null || author.isBlank()) {
+                return getBooksForSale((studentEmail));
+        }
+
+        String keyword = author.trim().toLowerCase(Locale.ROOT);
+
+        return getBooksForSale(studentEmail).stream()
+        .filter(book -> book.author() != null
+                && book.author().toLowerCase(Locale.ROOT).contains(keyword))
+        .toList();
+    }
+
         public boolean createBookListing(
                 String email,
                 String title,
