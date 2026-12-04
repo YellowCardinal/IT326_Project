@@ -7,7 +7,7 @@ import org.bson.types.ObjectId;
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.stereotype.Repository;
-
+import org.springframework.data.mongodb.core.query.Update;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -32,6 +32,35 @@ public class MongoBookRepository implements BookRepository {
     @Override
     public Optional<Book> findById(String id) {
         return Optional.ofNullable(mongoTemplate.findById(id, Book.class));
+    }
+
+    @Override
+    public boolean markAsSoldIfAvailable(String id) {
+        Query query = new Query(
+                where("_id").is(id)
+                        .and("isAvailable").ne(false)
+        );
+
+        long modifiedCount = mongoTemplate.updateFirst(
+                query,
+                new Update().set("isAvailable", false),
+                Book.class
+        ).getModifiedCount();
+
+        if (modifiedCount == 0 && ObjectId.isValid(id)) {
+            query = new Query(
+                    where("_id").is(new ObjectId(id))
+                            .and("isAvailable").ne(false)
+            );
+
+            modifiedCount = mongoTemplate.updateFirst(
+                    query,
+                    new Update().set("isAvailable", false),
+                    Book.class
+            ).getModifiedCount();
+        }
+
+        return modifiedCount > 0;
     }
 
     @Override

@@ -11,6 +11,8 @@ public interface BookRepository {
 
     Optional<Book> findById(String id);
 
+    boolean markAsSoldIfAvailable(String id);
+
     List<Book> findAll();
 
     List<BookData> findAvailableNotSoldBy(String sellerEmail);

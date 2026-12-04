@@ -18,6 +18,26 @@ public class TransactionController {
         this.transactionService = transactionService;
     }
 
+    // Processes a simulated payment for a book.
+    @PostMapping("/api/books/{bookId}/pay")
+    public ResponseEntity<MessageResponse> payForBook(
+            @PathVariable String bookId,
+            HttpServletRequest request) {
+
+        String email = loggedInStudentEmail(request);
+
+        if (email == null) return unauthorized();
+
+        if (!transactionService.payForBook(bookId, email)) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body(new MessageResponse(
+                            "Payment could not be completed. The book may no longer be available."));
+        }
+
+        return ResponseEntity.ok(
+                new MessageResponse("Payment successful!"));
+    }
+
     // Fills the table on view-transaction.html with the logged-in student's purchases
     @GetMapping("/api/transactions")
     public ResponseEntity<?> myTransactions(HttpServletRequest request) {
