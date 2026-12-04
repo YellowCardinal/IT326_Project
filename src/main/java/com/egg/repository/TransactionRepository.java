@@ -28,4 +28,11 @@ public interface TransactionRepository {
 
     // Refunds a pending transaction belonging to the specified buyer.
     boolean refundPendingTransaction(String transactionId, String buyerId);
+
+    // Finds a pending sale for a specific book and seller.
+    Optional<Transaction> findPendingByBookIdAndSellerId(
+            String bookId, String sellerId);
+
+    // Cancels a pending sale and records the simulated refund.
+    boolean cancelPendingTransaction(String transactionId, String sellerId);
 }

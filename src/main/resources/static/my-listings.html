@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Listings</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1000px;
+            margin: 40px auto;
+            padding: 0 16px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th, td {
+            border: 1px solid #ccc;
+            padding: 10px;
+            text-align: left;
+        }
+
+        th {
+            background: #eee;
+        }
+
+        button {
+            padding: 8px 12px;
+            cursor: pointer;
+        }
+
+        #status {
+            margin-top: 15px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>My Book Listings</h1>
+
+    <p>View and manage the books you have listed for sale.</p>
+
+    <p id="status">Loading your listings...</p>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Book</th>
+                <th>Author</th>
+                <th>Price</th>
+                <th>Condition</th>
+                <th>Status</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+
+        <tbody id="listingsBody"></tbody>
+    </table>
+
+    <p><a href="/student-home.html">Back to Student Home</a></p>
+
+    <script>
+        async function loadListings() {
+            const status = document.getElementById('status');
+            const tbody = document.getElementById('listingsBody');
+
+            tbody.replaceChildren();
+
+            try {
+                const response = await fetch('/api/seller/listings');
+
+                if (response.status === 401) {
+                    window.location.assign('/student-login');
+                    return;
+                }
+
+                if (!response.ok) {
+                    throw new Error('Could not load listings.');
+                }
+
+                const listings = await response.json();
+
+                if (listings.length === 0) {
+                    status.textContent = 'You have no book listings.';
+                    return;
+                }
+
+                status.textContent = '';
+
+                listings.forEach(book => {
+                    const row = document.createElement('tr');
+
+                    const titleCell = document.createElement('td');
+                    titleCell.textContent = book.title || 'Unknown';
+
+                    const authorCell = document.createElement('td');
+                    authorCell.textContent = book.author || 'Unknown';
+
+                    const priceCell = document.createElement('td');
+                    priceCell.textContent =
+                        '$' + Number(book.price || 0).toFixed(2);
+
+                    const conditionCell = document.createElement('td');
+                    conditionCell.textContent = book.condition || 'Unknown';
+
+                    const statusCell = document.createElement('td');
+                    statusCell.textContent = book.status;
+
+                    const actionCell = document.createElement('td');
+
+                    if (book.canCancel) {
+                        const cancelButton =
+                            document.createElement('button');
+
+                        cancelButton.textContent = 'Cancel Listing';
+
+                        cancelButton.addEventListener('click', () => {
+                            cancelListing(book.bookId, cancelButton);
+                        });
+
+                        actionCell.appendChild(cancelButton);
+                    } else {
+                        actionCell.textContent =
+                            book.status === 'Unavailable' ? 'Canceled / Unavailable' : 'Cannot cancel';
+                    }
+
+                    row.append(
+                        titleCell,
+                        authorCell,
+                        priceCell,
+                        conditionCell,
+                        statusCell,
+                        actionCell
+                    );
+
+                    tbody.appendChild(row);
+                });
+
+            } catch (error) {
+                status.textContent =
+                    error.message || 'Error loading listings.';
+            }
+        }
+
+        async function cancelListing(bookId, button) {
+            const confirmed = window.confirm(
+                'Are you sure you want to cancel this book listing? ' +
+                'If someone has paid but has not picked it up, their payment will be refunded.'
+            );
+
+            if (!confirmed) return;
+
+            button.disabled = true;
+
+            try {
+                const response = await fetch(
+                    `/api/seller/listings/${encodeURIComponent(bookId)}/cancel`,
+                    { method: 'POST' }
+                );
+
+                if (response.status === 401) {
+                    window.location.assign('/student-login');
+                    return;
+                }
+
+                const result = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(result.message);
+                }
+
+                window.alert(result.message);
+
+                await loadListings();
+
+            } catch (error) {
+                window.alert(
+                    error.message || 'Could not cancel the listing.'
+                );
+
+                button.disabled = false;
+            }
+        }
+
+        loadListings();
+    </script>
+
+</body>
+</html>

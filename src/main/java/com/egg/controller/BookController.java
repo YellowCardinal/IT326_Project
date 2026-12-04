@@ -89,6 +89,47 @@ public class BookController {
                 new MessageResponse("Book successfully reported"));
     }
 
+    @PostMapping("/api/books")
+    public ResponseEntity<?> createBook(
+            @RequestBody CreateBookRequest bookRequest,
+            HttpServletRequest request) {
+
+        HttpSession session = request.getSession(false);
+
+        if (session == null
+                || !"STUDENT".equals(session.getAttribute("loggedInAccountRole"))) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                    .body(new MessageResponse("Student login required"));
+        }
+
+        String email = (String) session.getAttribute("loggedInAccountEmail");
+
+        boolean created = bookService.createBookListing(
+                email,
+                bookRequest.title(),
+                bookRequest.author(),
+                bookRequest.isbn(),
+                bookRequest.condition(),
+                bookRequest.price(),
+                bookRequest.description());
+
+        if (!created) {
+            return ResponseEntity.badRequest()
+                    .body(new MessageResponse("Failed to create book listing"));
+        }
+
+        return ResponseEntity.ok(
+                new MessageResponse("Book listed successfully"));
+    }
+
+    public record CreateBookRequest(
+            String title,
+            String author,
+            String isbn,
+            String condition,
+            Double price,
+            String description) { }
+
     public record ReportBookRequest(String reason) { }
 
     public record MessageResponse(String message) { }

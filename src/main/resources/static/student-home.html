@@ -23,6 +23,7 @@
       </p>
       <p><button type="button" id="discover-button">Explore books</button></p>
       <p><button type="button" id="sell-book-button">Sell a book</button></p>
+      <p><button type="button" id="my-listings-button">My Listings</button></p>
       <p><button type="button" id="view-transaction-button">View transactions</button></p>
       <button id="logout-button" type="button">Logout</button>
     </main>
@@ -57,6 +58,12 @@
         .getElementById("sell-book-button")
         .addEventListener("click", () => {
           window.location.assign("/sell-book");
+        });
+
+      document
+        .getElementById("my-listings-button")
+        .addEventListener("click", () => {
+            window.location.assign("/my-listings.html");
         });
 
       document

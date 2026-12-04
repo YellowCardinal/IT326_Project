@@ -22,4 +22,20 @@ public class Book extends Item implements BookOperations {
                 + ", Title: " + title
                 + ", Author: " + author;
     }
+
+    public void setIsbn(String isbn) {
+    this.isbn = isbn;
+    }
+
+    public void setTitle(String title) {
+        this.title = title;
+    }
+
+    public void setAuthor(String author) {
+        this.author = author;
+    }
+
+    public void setDescription(String description) {
+        this.description = description;
+    }
 }

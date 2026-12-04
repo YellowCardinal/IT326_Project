@@ -64,6 +64,31 @@ public class MongoBookRepository implements BookRepository {
     }
 
     @Override
+    public boolean markUnavailable(String id) {
+        if (id == null || id.isBlank()) return false;
+
+        Query query = new Query(where("_id").is(id));
+
+        long matchedCount = mongoTemplate.updateFirst(
+                query,
+                new Update().set("isAvailable", false),
+                Book.class
+        ).getMatchedCount();
+
+        if (matchedCount == 0 && ObjectId.isValid(id)) {
+            query = new Query(where("_id").is(new ObjectId(id)));
+
+            matchedCount = mongoTemplate.updateFirst(
+                    query,
+                    new Update().set("isAvailable", false),
+                    Book.class
+            ).getMatchedCount();
+        }
+
+        return matchedCount > 0;
+    }
+
+    @Override
     public boolean markAsAvailable(String id) {
         if (id == null || id.isBlank()) return false;
 
@@ -102,6 +127,23 @@ public class MongoBookRepository implements BookRepository {
         for (Document d : mongoTemplate.getCollection("books").find(filter)) {
             result.add(toBookData(d));
         }
+        return result;
+    }
+
+    @Override
+    public List<BookData> findBySellerEmail(String sellerEmail) {
+        if (sellerEmail == null || sellerEmail.isBlank()) {
+            return List.of();
+        }
+
+        Document filter = new Document("seller.email", sellerEmail);
+
+        List<BookData> result = new ArrayList<>();
+
+        for (Document d : mongoTemplate.getCollection("books").find(filter)) {
+            result.add(toBookData(d));
+        }
+
         return result;
     }
 

@@ -106,4 +106,47 @@ public class MongoTransactionRepository implements TransactionRepository {
 
         return result.getMatchedCount() > 0;
     }
+
+    @Override
+    public Optional<Transaction> findPendingByBookIdAndSellerId(
+            String bookId, String sellerId) {
+
+        Query query = Query.query(
+                where("bookId").is(bookId)
+                        .and("sellerId").is(sellerId)
+                        .and("transactionStatus").is("Pending")
+        );
+
+        return Optional.ofNullable(
+                mongoTemplate.findOne(query, Transaction.class));
+    }
+
+    @Override
+    public boolean cancelPendingTransaction(
+            String transactionId, String sellerId) {
+
+        if (transactionId == null || transactionId.isBlank()
+                || sellerId == null || sellerId.isBlank()) {
+            return false;
+        }
+
+        Object mongoId = ObjectId.isValid(transactionId)
+                ? new ObjectId(transactionId) : transactionId;
+
+        Query query = Query.query(
+                where("_id").is(mongoId)
+                        .and("sellerId").is(sellerId)
+                        .and("transactionStatus").is("Pending")
+                        .and("refunded").ne(true)
+        );
+
+        Update update = new Update()
+                .set("transactionStatus", "Cancelled")
+                .set("paymentStatus", "Refunded")
+                .set("refunded", true);
+
+        return mongoTemplate.updateFirst(
+                query, update, Transaction.class
+        ).getMatchedCount() > 0;
+    }
 }

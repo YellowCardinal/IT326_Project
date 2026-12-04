@@ -25,4 +25,21 @@ public class Item {
     public void markAsSold() {
         this.isAvailable = false;
     }
+
+    public void setSeller(Student seller) {
+    this.seller = seller;
+    }
+
+    public void setPrice(Double price) {
+    this.price = price;
+    }
+
+    public void setCondition(String condition) {
+        this.condition = condition;
+    }
+
+    public void setIsAvailable(Boolean isAvailable) {
+        this.isAvailable = isAvailable;
+    }
 }
+
