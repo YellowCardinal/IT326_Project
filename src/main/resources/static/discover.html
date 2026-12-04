@@ -56,6 +56,12 @@
             cell.textContent = value ?? '';
             row.appendChild(cell);
           }
+
+          const link = document.createElement('a');
+          link.href = `/book-details?bookId=${encodeURIComponent(b.bookId)}`;
+          link.textContent = b.title ?? '';
+          row.firstChild.replaceChildren(link);
+          
           body.appendChild(row);
         }
 

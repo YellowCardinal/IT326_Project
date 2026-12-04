@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Book Details</title>
+  <style>
+    main { text-align: center; margin-top: 40px; }
+    table { margin: 0 auto; text-align: left; }
+    th { padding-right: 16px; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Book Details</h1>
+    <p id="status">Loading book...</p>
+    <table id="details" hidden cellpadding="6">
+      <tbody id="details-body"></tbody>
+    </table>
+    <p><a href="/discover">Back to books for sale</a></p>
+  </main>
+  <script>
+    async function loadBook() {
+      const status = document.getElementById('status');
+      const bookId = new URLSearchParams(window.location.search).get('bookId');
+      if (!bookId) {
+        status.textContent = 'No book selected.';
+        return;
+      }
+      try {
+        const response = await fetch(`/api/books/${encodeURIComponent(bookId)}`);
+        if (response.status === 401) {
+          window.location.assign('/student-login');
+          return;
+        }
+        if (response.status === 404) {
+          status.textContent = 'This book is not listed for sale.';
+          return;
+        }
+        if (!response.ok) throw new Error('Could not load book');
+
+        const b = await response.json();
+        const body = document.getElementById('details-body');
+        body.replaceChildren();
+
+        const rows = [
+          ['Title', b.title],
+          ['Author', b.author],
+          ['ISBN', b.isbn],
+          ['Condition', b.condition],
+          ['Price', b.price == null ? '' : `$${Number(b.price).toFixed(2)}`],
+          ['Description', b.description || 'No description'],
+          ['Seller', b.sellerFirstName || 'Unknown']
+        ];
+        for (const [label, value] of rows) {
+          const row = document.createElement('tr');
+          const th = document.createElement('th');
+          th.textContent = label;
+          const td = document.createElement('td');
+          td.textContent = value ?? '';
+          row.appendChild(th);
+          row.appendChild(td);
+          body.appendChild(row);
+        }
+
+        status.textContent = '';
+        document.getElementById('details').hidden = false;
+      } catch (error) {
+        status.textContent = 'Could not load book.';
+      }
+    }
+    loadBook();
+  </script>
+</body>
+</html>
