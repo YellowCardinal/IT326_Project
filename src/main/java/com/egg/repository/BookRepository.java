@@ -17,6 +17,8 @@ public interface BookRepository {
 
     void deleteById(String id);
 
+    void deleteBySellerEmail(String email);
+
     record BookReportDetails(
             String title, String isbn, String author,
             Double price, String condition, String sellerEmail) { }

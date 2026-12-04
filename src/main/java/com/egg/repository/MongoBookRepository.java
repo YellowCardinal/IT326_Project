@@ -62,4 +62,12 @@ public class MongoBookRepository implements BookRepository {
     public void deleteById(String id) {
         mongoTemplate.remove(new Query(where("_id").is(id)), Book.class);
     }
+
+    @Override 
+    public void deleteBySellerEmail(String email) {
+        mongoTemplate.remove(
+            new Query(where("seller.email").is(email)),
+            Book.class
+        );
+    }
 }
