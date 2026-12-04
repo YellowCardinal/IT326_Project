@@ -6,7 +6,8 @@ import com.egg.model.Transaction;
 import com.egg.repository.StudentRepository;
 import com.egg.repository.TransactionRepository;
 import org.springframework.stereotype.Service;
-
+import com.egg.repository.BookRepository;
+import java.util.UUID;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.util.ArrayList;
@@ -20,11 +21,82 @@ public class TransactionService {
 
     private final TransactionRepository transactionRepository;
     private final StudentRepository studentRepository;
+    private final BookRepository bookRepository;
 
     public TransactionService(
-            TransactionRepository transactionRepository, StudentRepository studentRepository) {
+            TransactionRepository transactionRepository, StudentRepository studentRepository, BookRepository bookRepository) {
         this.transactionRepository = transactionRepository;
         this.studentRepository = studentRepository;
+        this.bookRepository = bookRepository;
+    }
+
+    /** Simulates payment and records a book purchase. */
+    public boolean payForBook(String bookId, String buyerEmail) {
+
+        if (bookId == null || bookId.isBlank()
+                || buyerEmail == null || buyerEmail.isBlank()) {
+            return false;
+        }
+
+        // Find the student making the purchase.
+        Optional<Student> buyer = studentRepository.findByEmail(buyerEmail);
+        if (buyer.isEmpty()) return false;
+
+        // Find the book and verify that it is available.
+        var bookResult = bookRepository.findBookDataById(bookId);
+        if (bookResult.isEmpty()) return false;
+
+        var book = bookResult.get();
+
+        if (Boolean.FALSE.equals(book.isAvailable())) return false;
+        if (book.price() == null || book.price() < 0) return false;
+
+        // Find the seller.
+        if (book.sellerEmail() == null) return false;
+
+        Optional<Student> seller =
+                studentRepository.findByEmail(book.sellerEmail());
+
+        if (seller.isEmpty()) return false;
+
+        // Prevent students from purchasing their own books.
+        if (buyer.get().getStudentId().equals(seller.get().getStudentId())) {
+            return false;
+        }
+
+        // Create the transaction.
+        Transaction transaction = new Transaction();
+
+        String transactionId = UUID.randomUUID().toString();
+
+        transaction.setTransactionId(transactionId);
+        transaction.setBuyerId(buyer.get().getStudentId());
+        transaction.setSellerId(seller.get().getStudentId());
+        transaction.setBookId(bookId);
+        transaction.setAmount(book.price());
+        transaction.setPaymentStatus("Paid");
+        transaction.setTransactionStatus(PENDING);
+        transaction.setRefunded(false);
+
+        // Save the transaction.
+        try {
+            transactionRepository.save(transaction);
+        } catch (RuntimeException e) {
+            return false;
+        }
+
+        // Mark the book unavailable so it cannot be purchased again.
+        try {
+            if (!bookRepository.markAsSoldIfAvailable(bookId)) {
+                transactionRepository.deleteById(transactionId);
+                return false;
+            }
+        } catch (RuntimeException e) {
+            transactionRepository.deleteById(transactionId);
+            return false;
+        }
+
+        return true;
     }
 
     /** All purchases made by the student with this email, with book and meeting details. */
