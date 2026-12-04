@@ -37,8 +37,23 @@ public class BookController {
         return ResponseEntity.ok(bookService.findBooksByTitle(title, email));
          
    }
-    
 
+   @GetMapping("/books/search/author")
+   public ResponseEntity<?> searchBookByAuthor(
+        @RequestParam String author,
+        HttpServletRequest request) {
+        
+        HttpSession session = request.getSession(false);
+
+        if(session == null || !"STUDENT".equals(session.getAttribute("loggedInAccountRole"))) {
+                return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(new MessageResponse("Student login required"));
+        }
+
+        String email = (String) session.getAttribute("loggedInAccountEmail");
+
+        return ResponseEntity.ok(bookService.findBooksByAuthor(author, email));
+   }
+    
      @GetMapping("/api/books/for-sale")
     public ResponseEntity<?> booksForSale(HttpServletRequest request) {
         HttpSession session = request.getSession(false);
