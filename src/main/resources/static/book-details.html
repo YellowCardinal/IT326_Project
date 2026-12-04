@@ -17,6 +17,28 @@
     <table id="details" hidden cellpadding="6">
       <tbody id="details-body"></tbody>
     </table>
+    <div id="report-section" hidden>
+      <h3>Report This Book</h3>
+
+      <p>If this book is invalid or violates listing requirements,
+         you can report it to an administrator.</p>
+
+      <textarea
+        id="report-reason"
+        maxlength="500"
+        rows="4"
+        cols="40"
+        placeholder="Explain why you are reporting this book..."
+        required></textarea>
+
+      <br><br>
+
+      <button type="button" id="report-button">
+        Report Book
+      </button>
+
+      <p id="report-status"></p>
+    </div>
     <p><a href="/discover">Back to books for sale</a></p>
   </main>
   <script>
@@ -65,10 +87,66 @@
 
         status.textContent = '';
         document.getElementById('details').hidden = false;
+        document.getElementById('report-section').hidden = false;
       } catch (error) {
         status.textContent = 'Could not load book.';
       }
     }
+
+    async function submitBookReport() {
+      const bookId = new URLSearchParams(window.location.search).get('bookId');
+      const reasonInput = document.getElementById('report-reason');
+      const reportStatus = document.getElementById('report-status');
+      const button = document.getElementById('report-button');
+
+      const reason = reasonInput.value.trim();
+
+      if (!reason) {
+        reportStatus.textContent =
+          'Please enter a reason for reporting this book.';
+        return;
+      }
+
+      button.disabled = true;
+      reportStatus.textContent = 'Submitting report...';
+
+      try {
+        const response = await fetch(
+          `/api/books/${encodeURIComponent(bookId)}/report`,
+          {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ reason: reason })
+          }
+        );
+
+        if (response.status === 401) {
+          window.location.assign('/student-login');
+          return;
+        }
+
+        const result = await response.json();
+
+        if (!response.ok) {
+          throw new Error(result.message || 'Could not submit report.');
+        }
+
+        reportStatus.textContent = 'Book successfully reported!';
+        reasonInput.value = '';
+
+      } catch (error) {
+        reportStatus.textContent =
+          error.message || 'Could not submit report.';
+      } finally {
+        button.disabled = false;
+      }
+    }
+
+    document.getElementById('report-button')
+      .addEventListener('click', submitBookReport);
+    
     loadBook();
   </script>
 </body>

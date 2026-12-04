@@ -1,7 +1,5 @@
 package com.egg.service;
 
-import com.egg.model.Book;
-import com.egg.repository.BookRepository;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
@@ -10,14 +8,50 @@ import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
 
+import com.egg.model.Book;
+import com.egg.model.ReportedBook;
+import com.egg.repository.BookRepository;
+import com.egg.repository.ReportedBookRepository;
+
 @Service
 public class BookService {
 
     private BookRepository bookRepository;
+    private ReportedBookRepository reportedBookRepository;
 
-    public BookService(BookRepository bookRepository) {
-        this.bookRepository = bookRepository;
-    }
+    public BookService(
+        BookRepository bookRepository,
+        ReportedBookRepository reportedBookRepository) {
+                this.bookRepository = bookRepository;
+                this.reportedBookRepository = reportedBookRepository;
+        }
+
+
+    public boolean reportBook(String bookId, String reason) {
+
+        if (bookId == null || bookId.isBlank()
+                || reason == null || reason.isBlank()) {
+                return false;
+        }
+
+        // Make sure the book exists and is still available.
+        var book = bookRepository.findBookDataById(bookId);
+
+        if (book.isEmpty()
+                || Boolean.FALSE.equals(book.get().isAvailable())) {
+                return false;
+        }
+
+        // Create and save the report.
+        ReportedBook report = new ReportedBook();
+        report.setBookId(bookId);
+        report.setReason(reason.trim());
+
+        reportedBookRepository.save(report);
+
+        return true;
+        }
+
 
     public List<Book> findBooksByTitle(String title) {
         return bookRepository.findAll().stream()

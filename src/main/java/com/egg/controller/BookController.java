@@ -11,6 +11,8 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 
 @RestController
 public class BookController {
@@ -49,6 +51,45 @@ public class BookController {
                 .orElseGet(() -> ResponseEntity.status(HttpStatus.NOT_FOUND)
                         .body(new MessageResponse("This book is not listed for sale")));
     }
+
+    @PostMapping("/api/books/{bookId}/report")
+    public ResponseEntity<?> reportBook(
+            @PathVariable String bookId,
+            @RequestBody ReportBookRequest reportRequest,
+            HttpServletRequest request) {
+
+        HttpSession session = request.getSession(false);
+
+        // Verify that a student is logged in.
+        if (session == null
+                || !"STUDENT".equals(session.getAttribute("loggedInAccountRole"))) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                    .body(new MessageResponse("Student login required"));
+        }
+
+        // Validate the report reason.
+        if (reportRequest.reason() == null
+                || reportRequest.reason().isBlank()
+                || reportRequest.reason().trim().length() > 500) {
+            return ResponseEntity.badRequest()
+                    .body(new MessageResponse(
+                            "Please provide a reason (maximum 500 characters)"));
+        }
+
+        boolean reported = bookService.reportBook(
+                bookId, reportRequest.reason());
+
+        if (!reported) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                    .body(new MessageResponse(
+                            "Book was not found or is no longer available"));
+        }
+
+        return ResponseEntity.ok(
+                new MessageResponse("Book successfully reported"));
+    }
+
+    public record ReportBookRequest(String reason) { }
 
     public record MessageResponse(String message) { }
 }
