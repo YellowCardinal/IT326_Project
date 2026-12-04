@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Discover Books</title>
+  <style>
+    main { text-align: center; margin-top: 40px; }
+    table { margin: 0 auto; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Books for Sale</h1>
+    <p id="status">Loading books...</p>
+    <p id="empty" hidden>No books are listed for sale right now.</p>
+    <table id="books-table" hidden border="1" cellpadding="6">
+      <thead>
+        <tr>
+          <th>Title</th>
+          <th>Author</th>
+          <th>ISBN</th>
+          <th>Price</th>
+          <th>Condition</th>
+        </tr>
+      </thead>
+      <tbody id="books-body"></tbody>
+    </table>
+    <p><a href="/student-home">Back to student home</a></p>
+  </main>
+  <script>
+    async function loadBooks() {
+      const status = document.getElementById('status');
+      try {
+        const response = await fetch('/api/books/for-sale');
+        if (response.status === 401) {
+          window.location.assign('/student-login');
+          return;
+        }
+        if (!response.ok) throw new Error('Could not load books');
+
+        const books = await response.json();
+        const body = document.getElementById('books-body');
+        body.replaceChildren();
+
+        for (const b of books) {
+          const row = document.createElement('tr');
+          for (const value of [
+            b.title,
+            b.author,
+            b.isbn,
+            b.price == null ? '' : `$${Number(b.price).toFixed(2)}`,
+            b.condition
+          ]) {
+            const cell = document.createElement('td');
+            cell.textContent = value ?? '';
+            row.appendChild(cell);
+          }
+          body.appendChild(row);
+        }
+
+        status.textContent = '';
+        document.getElementById('books-table').hidden = books.length === 0;
+        document.getElementById('empty').hidden = books.length !== 0;
+      } catch (error) {
+        status.textContent = 'Could not load books.';
+      }
+    }
+
+    loadBooks();
+  </script>
+</body>
+</html>
