@@ -4,7 +4,6 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
-import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
 import com.egg.model.Student;
@@ -58,13 +57,18 @@ public class BookService {
         }
 
 
-    public List<Book> findBooksByTitle(String title) {
-        return bookRepository.findAll().stream()
-                .filter(book -> book.getTitle() != null
-                        && book.getTitle().toLowerCase()
-                                .contains(title.toLowerCase()))
-                .collect(Collectors.toList());
+    public List<BookListing> findBooksByTitle(String title, String studentEmail) {
+        if(title == null || title.isBlank()) {
+                return getBooksForSale(studentEmail);
         }
+
+        String keyword = title.trim().toLowerCase(Locale.ROOT);
+
+        return getBooksForSale(studentEmail).stream()
+                .filter(book -> book.title() != null
+                        && book.title().toLowerCase(Locale.ROOT).contains(keyword))
+                .toList();
+    }
 
         public boolean createBookListing(
                 String email,

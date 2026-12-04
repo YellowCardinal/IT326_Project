@@ -1,8 +1,6 @@
 package com.egg.controller;
 
-import com.egg.model.Book;
 import com.egg.service.BookService;
-import java.util.List;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.http.HttpStatus;
@@ -24,9 +22,22 @@ public class BookController {
     }
 
     @GetMapping("/books/search")
-    public List<Book> searchBook(@RequestParam String title) {
-        return bookService.findBooksByTitle(title);
-    }
+    public ResponseEntity<?> searchBook(
+        @RequestParam String title,
+        HttpServletRequest request) {
+
+        HttpSession session = request.getSession(false);
+
+        if(session == null || !"STUDENT".equals(session.getAttribute("loggedInAccountRole"))) {
+                return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(new MessageResponse("Student login required"));
+        }
+
+        String email = (String) session.getAttribute("loggedInAccountEmail");
+
+        return ResponseEntity.ok(bookService.findBooksByTitle(title, email));
+         
+   }
+    
 
      @GetMapping("/api/books/for-sale")
     public ResponseEntity<?> booksForSale(HttpServletRequest request) {
