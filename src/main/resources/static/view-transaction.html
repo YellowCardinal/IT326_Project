@@ -75,7 +75,8 @@
           const disputeButton = makeDisputeButton(t.transactionId);
           disputeButton.disabled =
             t.transactionStatus === 'Disputed' ||
-            t.transactionStatus === 'Refunded';
+            t.transactionStatus === 'Refunded' ||
+            t.transactionStatus === 'Cancelled';
 
           actionsCell.appendChild(confirmButton);
           actionsCell.appendChild(document.createElement('br'));

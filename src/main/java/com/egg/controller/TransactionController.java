@@ -46,6 +46,38 @@ public class TransactionController {
         return ResponseEntity.ok(transactionService.getTransactionsForBuyer(email));
     }
 
+    // Displays all listings belonging to the logged-in seller.
+    @GetMapping("/api/seller/listings")
+    public ResponseEntity<?> sellerListings(HttpServletRequest request) {
+        String email = loggedInStudentEmail(request);
+
+        if (email == null) return unauthorized();
+
+        return ResponseEntity.ok(
+                transactionService.getSellerListings(email));
+    }
+
+    // Cancels a seller's listing or pending sale.
+    @PostMapping("/api/seller/listings/{bookId}/cancel")
+    public ResponseEntity<MessageResponse> cancelSale(
+            @PathVariable String bookId,
+            HttpServletRequest request) {
+
+        String email = loggedInStudentEmail(request);
+
+        if (email == null) return unauthorized();
+
+        if (!transactionService.cancelSale(bookId, email)) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body(new MessageResponse(
+                            "Cancellation failed. The listing may already be completed or unavailable."));
+        }
+
+        return ResponseEntity.ok(
+                new MessageResponse(
+                        "Listing canceled successfully."));
+    }
+
     // The "Confirm pickup" button on each row
     @PostMapping("/api/transactions/{id}/confirm-pickup")
     public ResponseEntity<MessageResponse> confirmPickup(

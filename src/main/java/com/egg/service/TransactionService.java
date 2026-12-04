@@ -124,6 +124,106 @@ public class TransactionService {
         return transactionRepository.updateTransactionStatus(transactionId, COMPLETED);
     }
 
+    /** Returns all book listings belonging to the logged-in seller. */
+    public List<SellerListing> getSellerListings(String email) {
+        if (email == null || email.isBlank()) return List.of();
+
+        Optional<Student> seller = studentRepository.findByEmail(email);
+        if (seller.isEmpty()) return List.of();
+
+        String sellerId = seller.get().getStudentId();
+
+        return bookRepository.findBySellerEmail(email).stream()
+                .map(book -> {
+                    Optional<Transaction> pending =
+                            transactionRepository.findPendingByBookIdAndSellerId(
+                                    book.id(), sellerId);
+
+                    String status;
+                    boolean canCancel;
+
+                    if (pending.isPresent()) {
+                        status = "Pending pickup";
+                        canCancel = true;
+                    } else if (Boolean.TRUE.equals(book.isAvailable())) {
+                        status = "Available";
+                        canCancel = true;
+                    } else {
+                        status = "Unavailable";
+                        canCancel = false;
+                    }
+
+                    return new SellerListing(
+                            book.id(),
+                            book.title(),
+                            book.author(),
+                            book.price(),
+                            book.condition(),
+                            status,
+                            canCancel
+                    );
+                })
+                .toList();
+    }
+
+    /** Cancels a seller's listing, including a paid sale awaiting pickup. */
+    public boolean cancelSale(String bookId, String email) {
+        if (bookId == null || bookId.isBlank()
+                || email == null || email.isBlank()) {
+            return false;
+        }
+
+        Optional<Student> seller = studentRepository.findByEmail(email);
+        if (seller.isEmpty()) return false;
+
+        String sellerId = seller.get().getStudentId();
+
+        // Verify the book exists and belongs to this seller.
+        Optional<BookRepository.BookData> found =
+                bookRepository.findBookDataById(bookId);
+
+        if (found.isEmpty()) return false;
+
+        BookRepository.BookData book = found.get();
+
+        if (book.sellerEmail() == null
+                || !book.sellerEmail().equalsIgnoreCase(email)) {
+            return false;
+        }
+
+        // Check whether someone has paid but not confirmed pickup.
+        Optional<Transaction> pending =
+                transactionRepository.findPendingByBookIdAndSellerId(
+                        bookId, sellerId);
+
+        if (pending.isPresent()) {
+            // Keep the book unavailable.
+            if (!bookRepository.markUnavailable(bookId)) return false;
+
+            // Cancel the pending sale and simulate the buyer's refund.
+            return transactionRepository.cancelPendingTransaction(
+                    pending.get().getTransactionId(), sellerId);
+        }
+
+        // If there is no pending sale, only an available listing can be canceled.
+        if (!Boolean.TRUE.equals(book.isAvailable())) return false;
+
+        // Atomically make the listing unavailable.
+        return bookRepository.markAsSoldIfAvailable(bookId);
+    }
+
+    /** Data returned to the seller's My Listings page. */
+    public record SellerListing(
+            String bookId,
+            String title,
+            String author,
+            Double price,
+            String condition,
+            String status,
+            boolean canCancel) { 
+                
+            }
+
     /** Refunds a purchase if the student has not yet acquired the book. */
     public boolean refundPendingTransaction(String transactionId, String email) {
         if (transactionId == null || email == null) return false;

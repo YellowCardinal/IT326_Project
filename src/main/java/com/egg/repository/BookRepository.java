@@ -20,6 +20,12 @@ public interface BookRepository {
 
     List<BookData> findAvailableNotSoldBy(String sellerEmail);
 
+    // Finds all book listings belonging to a seller.
+    List<BookData> findBySellerEmail(String sellerEmail);
+
+    // Makes a book unavailable, even if it is already unavailable.
+    boolean markUnavailable(String id);
+
     Optional<BookData> findBookDataById(String id);
 
     Optional<BookReportDetails> findReportDetailsById(String id);

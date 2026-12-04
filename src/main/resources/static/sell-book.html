@@ -69,7 +69,8 @@
                     statusEl.textContent = "Book listed successfully!";
                     e.target.reset();
                 } else {
-                    statusEl.textContent = "Failed to list book.";
+                const error = await res.text();
+                statusEl.textContent = "Failed to list book: " + error;
                 }
             } catch (err) {
                 statusEl.textContent = "Error connecting to server.";

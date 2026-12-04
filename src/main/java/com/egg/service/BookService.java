@@ -7,7 +7,8 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
-
+import com.egg.model.Student;
+import com.egg.repository.StudentRepository;
 import com.egg.model.Book;
 import com.egg.model.ReportedBook;
 import com.egg.repository.BookRepository;
@@ -18,12 +19,16 @@ public class BookService {
 
     private BookRepository bookRepository;
     private ReportedBookRepository reportedBookRepository;
+    private StudentRepository studentRepository;
 
     public BookService(
         BookRepository bookRepository,
-        ReportedBookRepository reportedBookRepository) {
-                this.bookRepository = bookRepository;
-                this.reportedBookRepository = reportedBookRepository;
+        ReportedBookRepository reportedBookRepository,
+        StudentRepository studentRepository) {
+
+        this.bookRepository = bookRepository;
+        this.reportedBookRepository = reportedBookRepository;
+        this.studentRepository = studentRepository;
         }
 
 
@@ -59,7 +64,45 @@ public class BookService {
                         && book.getTitle().toLowerCase()
                                 .contains(title.toLowerCase()))
                 .collect(Collectors.toList());
-    }
+        }
+
+        public boolean createBookListing(
+                String email,
+                String title,
+                String author,
+                String isbn,
+                String condition,
+                Double price,
+                String description) {
+
+        if (email == null || title == null || title.isBlank()
+                || author == null || author.isBlank()
+                || isbn == null || isbn.isBlank()
+                || condition == null || price == null || price < 0) {
+                return false;
+        }
+
+        Student seller = studentRepository.findByEmail(email)
+                .orElse(null);
+
+        if (seller == null) {
+                return false;
+        }
+
+        Book book = new Book();
+        book.setTitle(title.trim());
+        book.setAuthor(author.trim());
+        book.setIsbn(isbn.trim());
+        book.setCondition(condition);
+        book.setPrice(price);
+        book.setDescription(description);
+        book.setSeller(seller);
+        book.setIsAvailable(true);
+
+        bookRepository.save(book);
+
+        return true;
+        }
 
     public List<BookListing> getBooksForSale(String studentEmail) {
         if (studentEmail == null) return List.of();
