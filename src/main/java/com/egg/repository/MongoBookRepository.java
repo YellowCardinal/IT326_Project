@@ -8,6 +8,7 @@ import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.stereotype.Repository;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -39,6 +40,46 @@ public class MongoBookRepository implements BookRepository {
     }
 
     @Override
+    public List<BookData> findAvailableNotSoldBy(String sellerEmail) {
+        Document filter = new Document("isAvailable", new Document("$ne", false))
+                .append("seller.email", new Document("$ne", sellerEmail));
+        List<BookData> result = new ArrayList<>();
+        for (Document d : mongoTemplate.getCollection("books").find(filter)) {
+            result.add(toBookData(d));
+        }
+        return result;
+    }
+
+    @Override
+    public Optional<BookData> findBookDataById(String id) {
+        if (id == null) return Optional.empty();
+        MongoCollection<Document> books = mongoTemplate.getCollection("books");
+        Document document = books.find(new Document("_id", id)).first();
+        if (document == null && ObjectId.isValid(id)) {
+            document = books.find(new Document("_id", new ObjectId(id))).first();
+        }
+        return Optional.ofNullable(document).map(this::toBookData);
+    }
+
+    private BookData toBookData(Document d) {
+        Object id = d.get("_id");
+        Number price = d.get("price") instanceof Number n ? n : null;
+        Boolean available = d.get("isAvailable") instanceof Boolean b ? b : null;
+        Document seller = d.get("seller") instanceof Document s ? s : null;
+        return new BookData(
+                id == null ? null : id.toString(),
+                d.getString("title"),
+                d.getString("author"),
+                d.getString("isbn"),
+                price == null ? null : price.doubleValue(),
+                d.getString("condition"),
+                d.getString("description"),
+                available,
+                seller == null ? null : seller.getString("email"),
+                seller == null ? null : seller.getString("firstName"));
+    }
+
+    @Override
     public Optional<BookReportDetails> findReportDetailsById(String id) {
         MongoCollection<Document> books = mongoTemplate.getCollection("books");
         Document document = books.find(new Document("_id", id)).first();
@@ -63,7 +104,7 @@ public class MongoBookRepository implements BookRepository {
         mongoTemplate.remove(new Query(where("_id").is(id)), Book.class);
     }
 
-    @Override 
+    @Override
     public void deleteBySellerEmail(String email) {
         mongoTemplate.remove(
             new Query(where("seller.email").is(email)),
