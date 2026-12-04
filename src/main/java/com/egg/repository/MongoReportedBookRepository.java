@@ -23,6 +23,12 @@ public class MongoReportedBookRepository implements ReportedBookRepository {
         return mongoTemplate.findAll(ReportedBook.class);
     }
 
+
+    @Override
+    public ReportedBook save(ReportedBook report) {
+        return mongoTemplate.save(report);
+    }
+
     @Override
     public boolean deleteById(String reportId) {
         DeleteResult result = mongoTemplate.remove(
