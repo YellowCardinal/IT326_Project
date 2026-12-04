@@ -26,4 +26,6 @@ public interface TransactionRepository {
 
     boolean updateTransactionStatus(String transactionId, String status);
 
+    // Refunds a pending transaction belonging to the specified buyer.
+    boolean refundPendingTransaction(String transactionId, String buyerId);
 }

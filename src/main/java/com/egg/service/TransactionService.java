@@ -124,6 +124,40 @@ public class TransactionService {
         return transactionRepository.updateTransactionStatus(transactionId, COMPLETED);
     }
 
+    /** Refunds a purchase if the student has not yet acquired the book. */
+    public boolean refundPendingTransaction(String transactionId, String email) {
+        if (transactionId == null || email == null) return false;
+
+        // Find the student requesting the refund.
+        Optional<String> buyerId = findStudentId(email);
+        if (buyerId.isEmpty()) return false;
+
+        // Find the transaction.
+        Optional<Transaction> found = transactionRepository.findById(transactionId);
+        if (found.isEmpty()) return false;
+
+        Transaction transaction = found.get();
+
+        // Make sure this transaction belongs to the logged-in student.
+        if (!buyerId.get().equals(transaction.getBuyerId())) return false;
+
+        // Only allow refunds before the book has been picked up.
+        if (!PENDING.equals(transaction.getTransactionStatus())) return false;
+
+        // Prevent duplicate refunds.
+        if (Boolean.TRUE.equals(transaction.getRefunded())) return false;
+
+        // Process the simulated refund.
+        boolean refundSuccessful =
+                transactionRepository.refundPendingTransaction(
+                        transactionId, buyerId.get());
+
+        if (!refundSuccessful) return false;
+
+        // Put the original book listing back on the marketplace.
+        return bookRepository.markAsAvailable(transaction.getBookId());
+    }
+
     // The session only stores the email, but transactions store the buyer's id
     private Optional<String> findStudentId(String email) {
         return studentRepository.findByEmail(email).map(Student::getStudentId);

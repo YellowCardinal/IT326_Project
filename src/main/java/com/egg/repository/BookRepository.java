@@ -13,6 +13,9 @@ public interface BookRepository {
 
     boolean markAsSoldIfAvailable(String id);
 
+    // Makes a previously sold book available again.
+    boolean markAsAvailable(String id);
+    
     List<Book> findAll();
 
     List<BookData> findAvailableNotSoldBy(String sellerEmail);

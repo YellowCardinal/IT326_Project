@@ -64,16 +64,27 @@
           }
 
           const actionsCell = document.createElement('td');
+
           const confirmButton = makeConfirmButton(t.transactionId);
-          // Only a Pending transaction can be confirmed
           confirmButton.disabled = t.transactionStatus !== 'Pending';
+
+          const refundButton = makeRefundButton(t.transactionId);
+          refundButton.disabled =
+            t.transactionStatus !== 'Pending' || t.refunded === true;
+
           const disputeButton = makeDisputeButton(t.transactionId);
-          // A dispute already exists or has been settled
           disputeButton.disabled =
-            t.transactionStatus === 'Disputed' || t.transactionStatus === 'Refunded';
+            t.transactionStatus === 'Disputed' ||
+            t.transactionStatus === 'Refunded';
+
           actionsCell.appendChild(confirmButton);
           actionsCell.appendChild(document.createElement('br'));
-          actionsCell.appendChild(makeDisputeButton(t.transactionId));
+
+          actionsCell.appendChild(refundButton);
+          actionsCell.appendChild(document.createElement('br'));
+
+          actionsCell.appendChild(disputeButton);
+
           row.appendChild(actionsCell);
           body.appendChild(row);
         }
@@ -113,6 +124,49 @@
       });
       return button;
     }
+
+    function makeRefundButton(transactionId) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = 'Request Refund';
+
+    button.addEventListener('click', async () => {
+      if (!window.confirm(
+        'Are you sure you want to request a refund for this book?'
+      )) return;
+
+      button.disabled = true;
+
+      try {
+        const response = await fetch(
+          `/api/transactions/${encodeURIComponent(transactionId)}/refund`,
+          { method: 'POST' }
+        );
+
+        if (response.status === 401) {
+          window.location.assign('/student-login');
+          return;
+        }
+
+        const result = await response.json();
+
+        if (!response.ok) {
+          throw new Error(result.message);
+        }
+
+        window.alert(result.message);
+        loadTransactions();
+
+      } catch (error) {
+        document.getElementById('status').textContent =
+          error.message || 'Could not process refund.';
+
+        button.disabled = false;
+      }
+    });
+
+    return button;
+  }
 
     function makeDisputeButton(transactionId) {
       const button = document.createElement('button');

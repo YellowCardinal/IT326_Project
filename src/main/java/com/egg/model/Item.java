@@ -9,13 +9,13 @@ public class Item {
 
     private Double price;
     private String condition;
-    private User seller;
+    private Student seller;
     private Boolean isAvailable;
 
     public String getItemId() { return itemId; }
     public Double getPrice() { return price; }
     public String getCondition() { return condition; }
-    public User getSeller() { return seller; }
+    public Student getSeller() { return seller; }
     public Boolean getIsAvailable() { return isAvailable; }
 
     public void updatePrice(Double newPrice) {
