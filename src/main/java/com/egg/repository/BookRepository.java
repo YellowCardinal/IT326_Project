@@ -13,6 +13,8 @@ public interface BookRepository {
 
     List<Book> findAll();
 
+    List<Book> findAvailableNotSoldBy(String sellerEmail);
+
     Optional<BookReportDetails> findReportDetailsById(String id);
 
     void deleteById(String id);

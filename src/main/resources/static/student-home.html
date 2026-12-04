@@ -21,7 +21,7 @@
       <p>
         <button type="button" id="profile-button">Open account profile</button>
       </p>
-      <p><button type="button">Explore books</button></p>
+      <p><button type="button" id="discover-button">Explore books</button></p>
       <p><button type="button" id="sell-book-button">Sell a book</button></p>
       <p><button type="button" id="view-transaction-button">View transactions</button></p>
       <button id="logout-button" type="button">Logout</button>
@@ -59,6 +59,12 @@
           window.location.assign("/sell-book");
         });
 
+      document
+        .getElementById("discover-button")
+        .addEventListener("click", () => {
+          window.location.assign("/discover");
+        });
+      
       document
         .getElementById("view-transaction-button")
         .addEventListener("click", () => {

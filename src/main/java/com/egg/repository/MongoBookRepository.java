@@ -39,6 +39,14 @@ public class MongoBookRepository implements BookRepository {
     }
 
     @Override
+    public List<Book> findAvailableNotSoldBy(String sellerEmail) {
+        Query query = new Query(
+                where("isAvailable").ne(false)
+                        .and("seller.email").ne(sellerEmail));
+        return mongoTemplate.find(query, Book.class);
+    }
+
+    @Override
     public Optional<BookReportDetails> findReportDetailsById(String id) {
         MongoCollection<Document> books = mongoTemplate.getCollection("books");
         Document document = books.find(new Document("_id", id)).first();
