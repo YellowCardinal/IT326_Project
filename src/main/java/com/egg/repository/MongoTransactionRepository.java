@@ -78,4 +78,32 @@ public class MongoTransactionRepository implements TransactionRepository {
                 Transaction.class);
         return result.getMatchedCount() > 0;
     }
+
+    @Override
+    public boolean refundPendingTransaction(String transactionId, String buyerId) {
+        if (transactionId == null || transactionId.isBlank()
+                || buyerId == null || buyerId.isBlank()) {
+            return false;
+        }
+
+        Object mongoId = ObjectId.isValid(transactionId)
+                ? new ObjectId(transactionId) : transactionId;
+
+        Query query = Query.query(
+                where("_id").is(mongoId)
+                        .and("buyerId").is(buyerId)
+                        .and("transactionStatus").is("Pending")
+                        .and("refunded").ne(true)
+        );
+
+        Update update = new Update()
+                .set("refunded", true)
+                .set("transactionStatus", "Refunded")
+                .set("paymentStatus", "Refunded");
+
+        UpdateResult result = mongoTemplate.updateFirst(
+                query, update, Transaction.class);
+
+        return result.getMatchedCount() > 0;
+    }
 }

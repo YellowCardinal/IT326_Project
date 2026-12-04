@@ -64,6 +64,32 @@ public class MongoBookRepository implements BookRepository {
     }
 
     @Override
+    public boolean markAsAvailable(String id) {
+        if (id == null || id.isBlank()) return false;
+
+        Query query = new Query(where("_id").is(id));
+
+        long matchedCount = mongoTemplate.updateFirst(
+                query,
+                new Update().set("isAvailable", true),
+                Book.class
+        ).getMatchedCount();
+
+        // Try ObjectId format if the ID is stored as an ObjectId.
+        if (matchedCount == 0 && ObjectId.isValid(id)) {
+            query = new Query(where("_id").is(new ObjectId(id)));
+
+            matchedCount = mongoTemplate.updateFirst(
+                    query,
+                    new Update().set("isAvailable", true),
+                    Book.class
+            ).getMatchedCount();
+        }
+
+        return matchedCount > 0;
+    }
+
+    @Override
     public List<Book> findAll() {
         return mongoTemplate.findAll(Book.class);
     }

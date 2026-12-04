@@ -61,6 +61,25 @@ public class TransactionController {
         return ResponseEntity.ok(new MessageResponse("Pickup confirmed"));
     }
 
+    // Processes a simulated refund for a book that has not been picked up.
+    @PostMapping("/api/transactions/{id}/refund")
+    public ResponseEntity<MessageResponse> refundTransaction(
+            @PathVariable String id, HttpServletRequest request) {
+
+        String email = loggedInStudentEmail(request);
+
+        if (email == null) return unauthorized();
+
+        if (!transactionService.refundPendingTransaction(id, email)) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body(new MessageResponse(
+                            "Refund could not be processed. The transaction may no longer be eligible."));
+        }
+
+        return ResponseEntity.ok(
+                new MessageResponse("Refund successful!"));
+    }
+
     // Returns the student's email, or null if nobody (or a non-student) is logged in
     private String loggedInStudentEmail(HttpServletRequest request) {
         HttpSession session = request.getSession(false);
