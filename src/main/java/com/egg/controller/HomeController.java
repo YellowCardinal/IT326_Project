@@ -57,6 +57,12 @@ public class HomeController {
         return "redirect:/schedule-meeting";
     }
 
+    @GetMapping(value = "/reschedule-meeting", produces = MediaType.TEXT_HTML_VALUE)
+    @ResponseBody
+    public ResponseEntity<Resource> rescheduleMeeting() {
+        return ResponseEntity.ok(new ClassPathResource("static/reschedule-meeting.html"));
+    }
+
     @GetMapping(value = "/student-profile", produces = MediaType.TEXT_HTML_VALUE)
     @ResponseBody
     public ResponseEntity<Resource> studentProfile() {

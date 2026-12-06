@@ -64,6 +64,30 @@ public class MeetingOperations {
     }
 
     /**
+     * Changes the location and time of an existing meeting. Unlike rescheduleMeeting,
+     * this also works on a cancelled meeting: the same record is reused and its status
+     * goes back to Rescheduled, so a transaction never ends up with two meetings.
+     * 
+     * @param meetingId
+     * @param location
+     * @param newTime
+     * @return - true if the meeting was updated
+     */
+    public boolean updateMeeting(String meetingId, String location, LocalDateTime newTime){
+        Meeting meeting = meetingRepository.findById(meetingId).orElse(null);
+
+        if(meeting == null) return false;
+        if(location == null || location.isBlank()) return false;
+        if(newTime == null || !newTime.isAfter(LocalDateTime.now())) return false;
+
+        meeting.setLocation(location);
+        meeting.setDateTime(newTime);
+        meeting.setStatus(RESCHEDULED);
+
+        return meetingRepository.save(meeting) != null;
+    }
+
+    /**
      * cancels an existing meeting (the meeting still exsists within 
      * the database we just updated the status). "Soft cancel", use deleteById if hardcancel
      * 
