@@ -65,8 +65,7 @@ public class MongoTransactionRepository extends TransactionRepository {
                 .first();
     }
 
-    // Goes through the synchronizer so the copies embedded in disputes stay in sync
-    @Override
+    // Updates only the transactions collection. Disputes reference the transaction by id, so there are no copies to sync.
     public boolean updateTransactionStatus(String transactionId, String status) {
         if (transactionId == null || transactionId.isBlank()) return false;
 

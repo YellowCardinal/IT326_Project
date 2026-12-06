@@ -12,9 +12,9 @@ import org.springframework.stereotype.Component;
 @Component 
 public class MeetingOperations {
     
-    private final String SCHEDULED = "SCHEDULED";
-    private final String RESCHEDULED = "RESCHEDULED";
-    private final String CANCELLED = "CANCELLED";
+    private final String SCHEDULED = "Scheduled";
+    private final String RESCHEDULED = "Rescheduled";
+    private final String CANCELLED = "Cancelled";
 
     private MeetingRepository meetingRepository;
     

@@ -69,8 +69,7 @@
           confirmButton.disabled = t.transactionStatus !== 'Pending';
 
           const refundButton = makeRefundButton(t.transactionId);
-          refundButton.disabled =
-            t.transactionStatus !== 'Pending' || t.refunded === true;
+          refundButton.disabled = t.transactionStatus !== 'Pending'; 
 
           const disputeButton = makeDisputeButton(t.transactionId);
           disputeButton.disabled =
