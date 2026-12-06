@@ -165,6 +165,74 @@ public class TransactionService {
         return transactionRepository.updateTransactionStatus(transactionId, COMPLETED);
     }
 
+    // ---- Meeting changes: allowed for the buyer or the seller while the purchase is Pending ----
+
+    /** Meeting details for the reschedule page, if this student is the buyer or seller. */
+    public Optional<MeetingDetails> getMeetingDetails(String transactionId, String email) {
+        return findParticipantTransaction(transactionId, email).map(t -> {
+            Meeting meeting = transactionRepository
+                    .findMeetingByTransactionId(t.getTransactionId())
+                    .orElse(null);
+            String title = transactionRepository.findBookTitle(t.getBookId())
+                    .orElse("Unknown book");
+
+            return new MeetingDetails(
+                    t.getTransactionId(),
+                    title,
+                    meeting == null ? null : meeting.getLocation(),
+                    meetingInstant(meeting),
+                    meeting == null ? null : meeting.getStatus(),
+                    t.getTransactionStatus());
+        });
+    }
+
+    /** Changes the meeting's location and time. Also works on a cancelled meeting. */
+    public boolean rescheduleMeeting(
+            String transactionId, String email, String location, Instant meetingTime) {
+
+        if (location == null || location.isBlank()
+                || location.trim().length() > MAX_LOCATION_LENGTH
+                || meetingTime == null) {
+            return false;
+        }
+
+        Optional<Transaction> found = findParticipantTransaction(transactionId, email);
+        if (found.isEmpty()) return false;
+        if (!PENDING.equals(found.get().getTransactionStatus())) return false;
+
+        Optional<Meeting> meeting =
+                transactionRepository.findMeetingByTransactionId(found.get().getTransactionId());
+        if (meeting.isEmpty()) return false;
+
+        // Spring stores LocalDateTime using the server's time zone, so convert the same way here.
+        LocalDateTime newTime = LocalDateTime.ofInstant(meetingTime, ZoneId.systemDefault());
+        return meetingService.updateMeeting(
+                meeting.get().getMeetingId(), location.trim(), newTime);
+    }
+
+    /** Cancels only the meeting. The purchase stays Pending and a new time can be picked later. */
+    public boolean cancelMeeting(String transactionId, String email) {
+        Optional<Transaction> found = findParticipantTransaction(transactionId, email);
+        if (found.isEmpty()) return false;
+        if (!PENDING.equals(found.get().getTransactionStatus())) return false;
+
+        return transactionRepository.findMeetingByTransactionId(found.get().getTransactionId())
+                .map(meeting -> meetingService.cancelMeeting(meeting.getMeetingId()))
+                .orElse(false);
+    }
+
+    // The transaction, but only if this student is its buyer or its seller
+    private Optional<Transaction> findParticipantTransaction(String transactionId, String email) {
+        if (transactionId == null || email == null) return Optional.empty();
+
+        Optional<String> studentId = findStudentId(email);
+        if (studentId.isEmpty()) return Optional.empty();
+
+        return transactionRepository.findById(transactionId)
+                .filter(t -> studentId.get().equals(t.getBuyerId())
+                        || studentId.get().equals(t.getSellerId()));
+    }
+
     /** Returns all book listings belonging to the logged-in seller. */
     public List<SellerListing> getSellerListings(String email) {
         if (email == null || email.isBlank()) return List.of();
@@ -179,6 +247,12 @@ public class TransactionService {
                     Optional<Transaction> pending =
                             transactionRepository.findPendingByBookIdAndSellerId(
                                     book.id(), sellerId);
+
+                    // The pickup meeting for the pending sale, if there is one
+                    Meeting meeting = pending
+                            .flatMap(p -> transactionRepository
+                                    .findMeetingByTransactionId(p.getTransactionId()))
+                            .orElse(null);
 
                     String status;
                     boolean canCancel;
@@ -201,7 +275,11 @@ public class TransactionService {
                             book.price(),
                             book.condition(),
                             status,
-                            canCancel
+                            canCancel,
+                            pending.map(Transaction::getTransactionId).orElse(null),
+                            meeting == null ? null : meeting.getLocation(),
+                            meetingInstant(meeting),
+                            meeting == null ? null : meeting.getStatus()
                     );
                 })
                 .toList();
@@ -257,7 +335,10 @@ public class TransactionService {
         return bookRepository.markAsSoldIfAvailable(bookId);
     }
 
-    /** Data returned to the seller's My Listings page. */
+    /**
+     * Data returned to the seller's My Listings page. The last four fields describe the
+     * pending sale and its meeting, and are null when the book has no pending sale.
+     */
     public record SellerListing(
             String bookId,
             String title,
@@ -265,9 +346,11 @@ public class TransactionService {
             Double price,
             String condition,
             String status,
-            boolean canCancel) { 
-                
-            }
+            boolean canCancel,
+            String transactionId,
+            String meetingLocation,
+            Instant meetingTime,
+            String meetingStatus) { }
 
     /** Refunds a purchase if the student has not yet acquired the book. */
     public boolean refundPendingTransaction(String transactionId, String email) {
@@ -317,6 +400,13 @@ public class TransactionService {
         return studentRepository.findByEmail(email).map(Student::getStudentId);
     }
 
+    // Spring reads the stored UTC date as a LocalDateTime in the server's time zone,
+    // so converting back with the same zone recovers the exact moment in time.
+    private Instant meetingInstant(Meeting meeting) {
+        if (meeting == null || meeting.getDateTime() == null) return null;
+        return meeting.getDateTime().atZone(ZoneId.systemDefault()).toInstant();
+    }
+
     private List<TransactionRow> rowsFor(String buyerId) {
         List<TransactionRow> rows = new ArrayList<>();
         for (Transaction t : transactionRepository.findByBuyerId(buyerId)) {
@@ -326,18 +416,13 @@ public class TransactionService {
                     .findMeetingByTransactionId(t.getTransactionId())
                     .orElse(null);
 
-            // Spring reads the stored UTC date as a LocalDateTime in the server's time zone,
-            // so converting back with the same zone recovers the exact moment in time.
-            Instant meetingTime = (meeting == null || meeting.getDateTime() == null)
-                    ? null
-                    : meeting.getDateTime().atZone(ZoneId.systemDefault()).toInstant();
-
             rows.add(new TransactionRow(
                     t.getTransactionId(),
                     title,
                     t.getAmount() == null ? 0.0 : t.getAmount(),
                     meeting == null ? null : meeting.getLocation(),
-                    meetingTime,
+                    meetingInstant(meeting),
+                    meeting == null ? null : meeting.getStatus(),
                     t.getPaymentStatus(),
                     t.getTransactionStatus()));
         }
@@ -351,6 +436,16 @@ public class TransactionService {
             double amount,
             String meetingLocation,
             Instant meetingTime,
+            String meetingStatus,
             String paymentStatus,
+            String transactionStatus) { }
+
+    // Sent to reschedule-meeting.html. Meeting fields are null if the transaction has no meeting.
+    public record MeetingDetails(
+            String transactionId,
+            String bookTitle,
+            String meetingLocation,
+            Instant meetingTime,
+            String meetingStatus,
             String transactionStatus) { }
 }

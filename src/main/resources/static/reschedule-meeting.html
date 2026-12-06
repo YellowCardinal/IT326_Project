@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reschedule Meeting</title>
+  <style>
+    main { text-align: center; margin-top: 40px; }
+    label { display: block; margin-bottom: 4px; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Reschedule Meeting</h1>
+    <p id="status">Loading meeting...</p>
+
+    <div id="reschedule-form" hidden>
+      <h3 id="book-title"></h3>
+      <p>Current meeting: <span id="current-meeting"></span></p>
+      <p>Choose a new location and time. The other person will see the change on their page.</p>
+
+      <p>
+        <label for="meeting-location">Meeting location</label>
+        <select id="meeting-location">
+          <option value="">Choose a location...</option>
+        </select>
+      </p>
+
+      <p>
+        <label for="meeting-time">Meeting date and time</label>
+        <input type="datetime-local" id="meeting-time">
+      </p>
+
+      <button type="button" id="save-button">Save new meeting</button>
+      <p id="save-status"></p>
+    </div>
+
+    <p><a id="back-link" href="/student-home">Back</a></p>
+  </main>
+  <script>
+    // Keep this list the same as the one in schedule-meeting.html
+    const MEETING_LOCATIONS = ['Student Center', 'Milner Library', 'Tri-Towers', 'Watterson', 'Hewett and Manchester'];
+
+    // Where the Back link and a successful save return to. Only these pages are allowed.
+    const RETURN_PAGES = { transactions: '/view-transaction', listings: '/my-listings' };
+
+    const params = new URLSearchParams(window.location.search);
+    const transactionId = params.get('transactionId');
+    const returnKey = params.get('returnTo');
+    const returnUrl = Object.prototype.hasOwnProperty.call(RETURN_PAGES, returnKey)
+      ? RETURN_PAGES[returnKey] : '/student-home';
+
+    document.getElementById('back-link').href = returnUrl;
+
+    // Formats a Date the way a datetime-local input expects (local time, no seconds)
+    function localInputValue(date) {
+      const pad = (n) => String(n).padStart(2, '0');
+      return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}` +
+        `T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+    }
+
+    async function loadMeeting() {
+      const status = document.getElementById('status');
+      if (!transactionId) {
+        status.textContent = 'No transaction selected.';
+        return;
+      }
+
+      try {
+        const response = await fetch(
+          `/api/transactions/${encodeURIComponent(transactionId)}/meeting`);
+        if (response.status === 401) {
+          window.location.assign('/student-login');
+          return;
+        }
+        if (response.status === 404) {
+          status.textContent = 'This meeting was not found.';
+          return;
+        }
+        if (!response.ok) throw new Error('Could not load meeting');
+
+        const m = await response.json();
+
+        if (m.transactionStatus !== 'Pending') {
+          status.textContent =
+            'This purchase is no longer pending, so its meeting cannot be changed.';
+          return;
+        }
+        if (!m.meetingStatus) {
+          status.textContent = 'This purchase has no meeting to change.';
+          return;
+        }
+
+        document.getElementById('book-title').textContent = m.bookTitle;
+        const currentTime = m.meetingTime ? new Date(m.meetingTime) : null;
+        document.getElementById('current-meeting').textContent =
+          `${m.meetingLocation || 'No location'}` +
+          `${currentTime ? ' on ' + currentTime.toLocaleString() : ''}` +
+          ` (${m.meetingStatus})`;
+
+        const select = document.getElementById('meeting-location');
+        const places = [...MEETING_LOCATIONS];
+        // If the saved location isn't in the list, keep it as a choice so it isn't lost
+        if (m.meetingLocation && !places.includes(m.meetingLocation)) {
+          places.push(m.meetingLocation);
+        }
+        for (const place of places) {
+          const option = document.createElement('option');
+          option.value = place;
+          option.textContent = place;
+          select.appendChild(option);
+        }
+        if (m.meetingLocation) select.value = m.meetingLocation;
+
+        // Don't let the picker offer times that have already passed
+        const timeInput = document.getElementById('meeting-time');
+        timeInput.min = localInputValue(new Date());
+        if (currentTime && currentTime > new Date()) {
+          timeInput.value = localInputValue(currentTime);
+        }
+
+        status.textContent = '';
+        document.getElementById('reschedule-form').hidden = false;
+      } catch (error) {
+        status.textContent = 'Could not load meeting.';
+      }
+    }
+
+    async function saveMeeting() {
+      const saveStatus = document.getElementById('save-status');
+      const saveButton = document.getElementById('save-button');
+      const location = document.getElementById('meeting-location').value;
+      const timeValue = document.getElementById('meeting-time').value;
+
+      if (!location) {
+        saveStatus.textContent = 'Please choose a meeting location.';
+        return;
+      }
+      if (!timeValue) {
+        saveStatus.textContent = 'Please choose a meeting date and time.';
+        return;
+      }
+
+      // The picker value is local time; Date + toISOString turns it into an exact UTC moment
+      const meetingDate = new Date(timeValue);
+      if (Number.isNaN(meetingDate.getTime()) || meetingDate <= new Date()) {
+        saveStatus.textContent = 'The meeting time must be in the future.';
+        return;
+      }
+
+      saveButton.disabled = true;
+      saveStatus.textContent = 'Saving...';
+
+      try {
+        const response = await fetch(
+          `/api/transactions/${encodeURIComponent(transactionId)}/meeting/reschedule`,
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ location, meetingTime: meetingDate.toISOString() })
+          }
+        );
+
+        if (response.status === 401) {
+          window.location.assign('/student-login');
+          return;
+        }
+
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok) {
+          throw new Error(result.message || 'Could not reschedule the meeting.');
+        }
+
+        window.location.assign(returnUrl);
+      } catch (error) {
+        saveStatus.textContent = error.message || 'Could not reschedule the meeting.';
+        saveButton.disabled = false;
+      }
+    }
+
+    document.getElementById('save-button').addEventListener('click', saveMeeting);
+    loadMeeting();
+  </script>
+</body>
+</html>

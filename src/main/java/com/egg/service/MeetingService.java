@@ -58,6 +58,14 @@ public class MeetingService {
         return meetingOperations.rescheduleMeeting(meetingId, newTime);
     }
 
+    /** Changes the location and time of a meeting, including one that was cancelled. */
+    public boolean updateMeeting(String meetingId, String location, LocalDateTime newTime){
+        if(meetingId == null || meetingId.isBlank()) return false;
+        if(location == null || location.isBlank()) return false;
+        if(newTime == null || !newTime.isAfter(LocalDateTime.now())) return false;
+        return meetingOperations.updateMeeting(meetingId, location, newTime);
+    }
+
     public boolean cancelMeeting(String meetingId){
         if(meetingId == null || meetingId.isBlank()) return false;
         return meetingOperations.cancelMeeting(meetingId);

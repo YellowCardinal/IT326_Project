@@ -21,6 +21,7 @@
           <th>Amount charged</th>
           <th>Meeting location</th>
           <th>Meeting time</th>
+          <th>Meeting status</th>
           <th>Payment status</th>
           <th>Transaction status</th>
           <th>Actions</th>
@@ -55,6 +56,7 @@
             `$${Number(t.amount).toFixed(2)}`,
             t.meetingLocation || 'Not scheduled',
             meetingTime,
+            t.meetingStatus || 'Not scheduled',
             t.paymentStatus,
             t.transactionStatus
           ]) {
@@ -68,8 +70,19 @@
           const confirmButton = makeConfirmButton(t.transactionId);
           confirmButton.disabled = t.transactionStatus !== 'Pending';
 
+          // Meetings can be changed or cancelled only while the purchase is Pending
+          const rescheduleButton = makeRescheduleButton(t.transactionId);
+          rescheduleButton.disabled =
+            t.transactionStatus !== 'Pending' || !t.meetingStatus;
+
+          const cancelMeetingButton = makeCancelMeetingButton(t.transactionId);
+          cancelMeetingButton.disabled =
+            t.transactionStatus !== 'Pending' ||
+            !t.meetingStatus ||
+            t.meetingStatus === 'Cancelled';
+
           const refundButton = makeRefundButton(t.transactionId);
-          refundButton.disabled = t.transactionStatus !== 'Pending'; 
+          refundButton.disabled = t.transactionStatus !== 'Pending';
 
           const disputeButton = makeDisputeButton(t.transactionId);
           disputeButton.disabled =
@@ -78,6 +91,12 @@
             t.transactionStatus === 'Cancelled';
 
           actionsCell.appendChild(confirmButton);
+          actionsCell.appendChild(document.createElement('br'));
+
+          actionsCell.appendChild(rescheduleButton);
+          actionsCell.appendChild(document.createElement('br'));
+
+          actionsCell.appendChild(cancelMeetingButton);
           actionsCell.appendChild(document.createElement('br'));
 
           actionsCell.appendChild(refundButton);
@@ -125,48 +144,102 @@
       return button;
     }
 
+    function makeRescheduleButton(transactionId) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = 'Reschedule meeting';
+      button.addEventListener('click', () => {
+        window.location.assign(
+          `/reschedule-meeting?transactionId=${encodeURIComponent(transactionId)}` +
+          `&returnTo=transactions`);
+      });
+      return button;
+    }
+
+    function makeCancelMeetingButton(transactionId) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = 'Cancel meeting';
+      button.addEventListener('click', async () => {
+        if (!window.confirm(
+          'Cancel this meeting? Your purchase stays active and you can pick a new time later. ' +
+          'To get your money back, use Request Refund instead.'
+        )) return;
+
+        button.disabled = true;
+
+        try {
+          const response = await fetch(
+            `/api/transactions/${encodeURIComponent(transactionId)}/meeting/cancel`,
+            { method: 'POST' }
+          );
+
+          if (response.status === 401) {
+            window.location.assign('/student-login');
+            return;
+          }
+
+          const result = await response.json();
+
+          if (!response.ok) {
+            throw new Error(result.message);
+          }
+
+          window.alert(result.message);
+          loadTransactions();
+
+        } catch (error) {
+          document.getElementById('status').textContent =
+            error.message || 'Could not cancel the meeting.';
+
+          button.disabled = false;
+        }
+      });
+      return button;
+    }
+
     function makeRefundButton(transactionId) {
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.textContent = 'Request Refund';
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = 'Request Refund';
 
-    button.addEventListener('click', async () => {
-      if (!window.confirm(
-        'Are you sure you want to request a refund for this book?'
-      )) return;
+      button.addEventListener('click', async () => {
+        if (!window.confirm(
+          'Are you sure you want to request a refund for this book?'
+        )) return;
 
-      button.disabled = true;
+        button.disabled = true;
 
-      try {
-        const response = await fetch(
-          `/api/transactions/${encodeURIComponent(transactionId)}/refund`,
-          { method: 'POST' }
-        );
+        try {
+          const response = await fetch(
+            `/api/transactions/${encodeURIComponent(transactionId)}/refund`,
+            { method: 'POST' }
+          );
 
-        if (response.status === 401) {
-          window.location.assign('/student-login');
-          return;
+          if (response.status === 401) {
+            window.location.assign('/student-login');
+            return;
+          }
+
+          const result = await response.json();
+
+          if (!response.ok) {
+            throw new Error(result.message);
+          }
+
+          window.alert(result.message);
+          loadTransactions();
+
+        } catch (error) {
+          document.getElementById('status').textContent =
+            error.message || 'Could not process refund.';
+
+          button.disabled = false;
         }
+      });
 
-        const result = await response.json();
-
-        if (!response.ok) {
-          throw new Error(result.message);
-        }
-
-        window.alert(result.message);
-        loadTransactions();
-
-      } catch (error) {
-        document.getElementById('status').textContent =
-          error.message || 'Could not process refund.';
-
-        button.disabled = false;
-      }
-    });
-
-    return button;
-  }
+      return button;
+    }
 
     function makeDisputeButton(transactionId) {
       const button = document.createElement('button');

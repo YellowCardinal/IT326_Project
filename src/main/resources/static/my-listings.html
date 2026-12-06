@@ -8,7 +8,7 @@
     <style>
         body {
             font-family: Arial, sans-serif;
-            max-width: 1000px;
+            max-width: 1100px;
             margin: 40px auto;
             padding: 0 16px;
         }
@@ -32,6 +32,7 @@
         button {
             padding: 8px 12px;
             cursor: pointer;
+            margin-bottom: 4px;
         }
 
         #status {
@@ -57,6 +58,9 @@
                 <th>Price</th>
                 <th>Condition</th>
                 <th>Status</th>
+                <th>Meeting location</th>
+                <th>Meeting time</th>
+                <th>Meeting status</th>
                 <th>Action</th>
             </tr>
         </thead>
@@ -113,7 +117,31 @@
                     const statusCell = document.createElement('td');
                     statusCell.textContent = book.status;
 
+                    // Meeting details only exist when a buyer has paid and pickup is pending
+                    const meetingLocationCell = document.createElement('td');
+                    meetingLocationCell.textContent = book.meetingLocation || '\u2014';
+
+                    const meetingTimeCell = document.createElement('td');
+                    meetingTimeCell.textContent = book.meetingTime
+                        ? new Date(book.meetingTime).toLocaleString() : '\u2014';
+
+                    const meetingStatusCell = document.createElement('td');
+                    meetingStatusCell.textContent = book.meetingStatus || '\u2014';
+
                     const actionCell = document.createElement('td');
+
+                    // A pending sale has a transactionId, so its meeting can be changed
+                    if (book.transactionId) {
+                        actionCell.appendChild(makeRescheduleButton(book.transactionId));
+                        actionCell.appendChild(document.createElement('br'));
+
+                        const cancelMeetingButton =
+                            makeCancelMeetingButton(book.transactionId);
+                        cancelMeetingButton.disabled =
+                            !book.meetingStatus || book.meetingStatus === 'Cancelled';
+                        actionCell.appendChild(cancelMeetingButton);
+                        actionCell.appendChild(document.createElement('br'));
+                    }
 
                     if (book.canCancel) {
                         const cancelButton =
@@ -137,6 +165,9 @@
                         priceCell,
                         conditionCell,
                         statusCell,
+                        meetingLocationCell,
+                        meetingTimeCell,
+                        meetingStatusCell,
                         actionCell
                     );
 
@@ -147,6 +178,68 @@
                 status.textContent =
                     error.message || 'Error loading listings.';
             }
+        }
+
+        function makeRescheduleButton(transactionId) {
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.textContent = 'Reschedule meeting';
+
+            button.addEventListener('click', () => {
+                window.location.assign(
+                    `/reschedule-meeting?transactionId=${encodeURIComponent(transactionId)}` +
+                    `&returnTo=listings`);
+            });
+
+            return button;
+        }
+
+        function makeCancelMeetingButton(transactionId) {
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.textContent = 'Cancel meeting';
+
+            button.addEventListener('click', async () => {
+                const confirmed = window.confirm(
+                    'Cancel this meeting? The sale stays active and either of you can pick a new time. ' +
+                    'To end the sale and refund the buyer, use Cancel Listing instead.'
+                );
+
+                if (!confirmed) return;
+
+                button.disabled = true;
+
+                try {
+                    const response = await fetch(
+                        `/api/transactions/${encodeURIComponent(transactionId)}/meeting/cancel`,
+                        { method: 'POST' }
+                    );
+
+                    if (response.status === 401) {
+                        window.location.assign('/student-login');
+                        return;
+                    }
+
+                    const result = await response.json();
+
+                    if (!response.ok) {
+                        throw new Error(result.message);
+                    }
+
+                    window.alert(result.message);
+
+                    await loadListings();
+
+                } catch (error) {
+                    window.alert(
+                        error.message || 'Could not cancel the meeting.'
+                    );
+
+                    button.disabled = false;
+                }
+            });
+
+            return button;
         }
 
         async function cancelListing(bookId, button) {

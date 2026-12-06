@@ -118,6 +118,57 @@ public class TransactionController {
                 new MessageResponse("Refund successful!"));
     }
 
+    // Meeting details for the reschedule page. Only the buyer or seller of the transaction.
+    @GetMapping("/api/transactions/{id}/meeting")
+    public ResponseEntity<?> meetingDetails(
+            @PathVariable String id, HttpServletRequest request) {
+
+        String email = loggedInStudentEmail(request);
+        if (email == null) return unauthorized();
+
+        return transactionService.getMeetingDetails(id, email)
+                .<ResponseEntity<?>>map(details -> ResponseEntity.ok(details))
+                .orElseGet(() -> ResponseEntity.status(HttpStatus.NOT_FOUND)
+                        .body(new MessageResponse("Meeting was not found")));
+    }
+
+    // Changes the meeting's location and time. The buyer or the seller can do this.
+    @PostMapping("/api/transactions/{id}/meeting/reschedule")
+    public ResponseEntity<MessageResponse> rescheduleMeeting(
+            @PathVariable String id,
+            @RequestBody RescheduleRequest body,
+            HttpServletRequest request) {
+
+        String email = loggedInStudentEmail(request);
+        if (email == null) return unauthorized();
+
+        if (!transactionService.rescheduleMeeting(
+                id, email, body.location(), body.meetingTime())) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body(new MessageResponse(
+                            "Meeting could not be rescheduled. Check the location and time, "
+                                    + "and make sure the purchase is still pending."));
+        }
+        return ResponseEntity.ok(new MessageResponse("Meeting rescheduled!"));
+    }
+
+    // Cancels only the meeting. The purchase stays active. The buyer or the seller can do this.
+    @PostMapping("/api/transactions/{id}/meeting/cancel")
+    public ResponseEntity<MessageResponse> cancelMeeting(
+            @PathVariable String id, HttpServletRequest request) {
+
+        String email = loggedInStudentEmail(request);
+        if (email == null) return unauthorized();
+
+        if (!transactionService.cancelMeeting(id, email)) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body(new MessageResponse(
+                            "Meeting could not be cancelled. It may already be cancelled, "
+                                    + "or the purchase is no longer pending."));
+        }
+        return ResponseEntity.ok(new MessageResponse("Meeting cancelled."));
+    }
+
     // Returns the student's email, or null if nobody (or a non-student) is logged in
     private String loggedInStudentEmail(HttpServletRequest request) {
         HttpSession session = request.getSession(false);
@@ -134,6 +185,9 @@ public class TransactionController {
 
     // Sent by schedule-meeting.html. meetingTime is an exact UTC moment, e.g. "2026-12-07T20:00:00.000Z"
     public record PayRequest(String location, Instant meetingTime) { }
+
+    // Sent by reschedule-meeting.html, same shape as PayRequest
+    public record RescheduleRequest(String location, Instant meetingTime) { }
 
     public record MessageResponse(String message) { }
 }
