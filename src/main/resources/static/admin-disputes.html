@@ -5,7 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Disputes</title>
   <style>
-    main { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center; }
+    main { margin: 24px auto; text-align: center; }
+    .table-scroll { max-width: calc(100vw - 32px); overflow-x: auto; margin: 0 auto; }
     table { margin: 0 auto; }
   </style>
 </head>
@@ -15,6 +16,7 @@
     <p id="status">Loading disputes...</p>
     <h2>Unresolved disputes</h2>
     <p id="unresolved-empty" hidden>There are no unresolved disputes.</p>
+    <div class="table-scroll">
     <table id="disputes-table" hidden border="1" cellpadding="6">
       <thead>
         <tr>
@@ -32,6 +34,7 @@
       </thead>
       <tbody id="disputes-body"></tbody>
     </table>
+    </div>
     <h2>Resolved disputes</h2>
     <p id="resolved-empty" hidden>There are no resolved disputes.</p>
     <ul id="resolved-list"></ul>
