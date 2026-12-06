@@ -40,7 +40,7 @@ public class Meeting {
         this.meetingId = meetingId;
     }
 
-    public void setTransaction(String transactionId){
+    public void setTransactionId(String transactionId){
         this.transactionId = transactionId;
     }
 

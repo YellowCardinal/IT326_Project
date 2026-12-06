@@ -23,17 +23,17 @@ public class MeetingController {
         this.meetingService = meeting;
     }
 
-    @PostMapping("/meeting/schedule")
-    public boolean scheduleMeeting(@RequestBody Meeting meeting){
-        return meetingService.scheduleMeeting(meeting);
-    }
+    // @PostMapping("/meeting/schedule")
+    // public boolean scheduleMeeting(@RequestBody Meeting meeting){
+    //     return meetingService.scheduleMeeting(meeting);
+    // }
 
     @PutMapping("/meeting/{meetingId}/reschedule")
     public boolean rescheduleMeeting(@PathVariable String meetingId, @RequestParam LocalDateTime newTime) {
         return meetingService.rescheduleMeeting(meetingId, newTime);
     }
 
-    @PatchMapping("/meeting/{status}/cancel")
+    @PatchMapping("/meeting/{meetingId}/cancel")
     public boolean cancelMeeting(@PathVariable String meetingId){
         return meetingService.cancelMeeting(meetingId);
     }
