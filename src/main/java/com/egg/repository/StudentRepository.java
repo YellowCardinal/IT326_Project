@@ -5,19 +5,19 @@ import java.util.List;
 import java.util.Optional;
 
 /** Data access operations for student documents in the students collection. */
-public interface StudentRepository {
+public abstract class StudentRepository {
 
-    Student save(Student student);
+    public abstract Student save(Student student);
 
-    Optional<Student> findById(String id);
+    public abstract Optional<Student> findById(String id);
 
-    Optional<Student> findByEmail(String email);
+    public abstract Optional<Student> findByEmail(String email);
 
-    List<Student> findAll();
+    public abstract List<Student> findAll();
 
-    long deleteById(String id);
+    public abstract long deleteById(String id);
 
-    long deleteByEmail(String email);
+    public abstract long deleteByEmail(String email);
 
-    long setBannedByEmail(String email, boolean banned);
+    public abstract long setBannedByEmail(String email, boolean banned);
 }

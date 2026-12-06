@@ -12,7 +12,7 @@ import static org.springframework.data.mongodb.core.query.Criteria.where;
 
 /** MongoTemplate-backed implementation of {@link DisputeRepository}. */
 @Repository
-public class MongoDisputeRepository implements DisputeRepository {
+public class MongoDisputeRepository extends DisputeRepository {
 
     private final MongoTemplate mongoTemplate;
 

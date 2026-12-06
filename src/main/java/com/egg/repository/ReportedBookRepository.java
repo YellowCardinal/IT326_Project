@@ -4,9 +4,9 @@ import java.util.List;
 
 import com.egg.model.ReportedBook;
 
-public interface ReportedBookRepository {
-    List<ReportedBook> findAll();
+public abstract class ReportedBookRepository {
+    public abstract List<ReportedBook> findAll();
 
-    ReportedBook save(ReportedBook report);
-    boolean deleteById(String reportId);
+    public abstract ReportedBook save(ReportedBook report);
+    public abstract boolean deleteById(String reportId);
 }

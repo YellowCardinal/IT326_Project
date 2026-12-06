@@ -17,7 +17,7 @@ import java.util.Optional;
 import static org.springframework.data.mongodb.core.query.Criteria.where;
 
 @Repository
-public class MongoTransactionRepository implements TransactionRepository {
+public class MongoTransactionRepository extends TransactionRepository {
 
     private final MongoTemplate mongoTemplate;
 
