@@ -16,7 +16,7 @@ import static org.springframework.data.mongodb.core.query.Criteria.where;
 
 /** MongoTemplate-backed implementation of BookRepository. */
 @Repository
-public class MongoBookRepository implements BookRepository {
+public class MongoBookRepository extends BookRepository {
 
     private final MongoTemplate mongoTemplate;
 

@@ -5,13 +5,13 @@ import java.util.List;
 import java.util.Optional;
 
 /** Data access operations for dispute documents in the disputes collection. */
-public interface DisputeRepository {
+public abstract class DisputeRepository {
 
-    Dispute save(Dispute dispute);
+    public abstract Dispute save(Dispute dispute);
 
-    Optional<Dispute> findById(String id);
+    public abstract Optional<Dispute> findById(String id);
 
-    List<Dispute> findAll();
+    public abstract List<Dispute> findAll();
 
-    void deleteById(String id);
+    public abstract void deleteById(String id);
 }

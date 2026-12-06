@@ -11,7 +11,7 @@ import java.util.List;
 import static org.springframework.data.mongodb.core.query.Criteria.where;
 
 @Repository
-public class MongoReportedBookRepository implements ReportedBookRepository {
+public class MongoReportedBookRepository extends ReportedBookRepository {
     private final MongoTemplate mongoTemplate;
 
     public MongoReportedBookRepository(MongoTemplate mongoTemplate) {

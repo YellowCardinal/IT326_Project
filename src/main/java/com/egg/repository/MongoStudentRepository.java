@@ -14,7 +14,7 @@ import static org.springframework.data.mongodb.core.query.Criteria.where;
 
 /** MongoTemplate-backed implementation of {@link StudentRepository}. */
 @Repository
-public class MongoStudentRepository implements StudentRepository {
+public class MongoStudentRepository extends StudentRepository {
 
     private final MongoTemplate mongoTemplate;
 

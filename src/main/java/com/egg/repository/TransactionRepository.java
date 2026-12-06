@@ -6,33 +6,33 @@ import com.egg.model.Transaction;
 import java.util.List;
 import java.util.Optional;
 
-public interface TransactionRepository {
+public abstract class TransactionRepository {
 
-    Transaction save(Transaction transaction);
+    public abstract Transaction save(Transaction transaction);
 
-    Optional<Transaction> findById(String id);
+    public abstract Optional<Transaction> findById(String id);
 
-    List<Transaction> findAll();
+    public abstract List<Transaction> findAll();
 
-    void deleteById(String id);
+    public abstract void deleteById(String id);
 
     // this is for student view page
 
-    List<Transaction> findByBuyerId(String buyerId);
+    public abstract List<Transaction> findByBuyerId(String buyerId);
 
-    Optional<String> findBookTitle(String bookId);
+    public abstract Optional<String> findBookTitle(String bookId);
 
-    Optional<Meeting> findMeetingByTransactionId(String transactionId);
+    public abstract Optional<Meeting> findMeetingByTransactionId(String transactionId);
 
-    boolean updateTransactionStatus(String transactionId, String status);
+    public abstract boolean updateTransactionStatus(String transactionId, String status);
 
     // Refunds a pending transaction belonging to the specified buyer.
-    boolean refundPendingTransaction(String transactionId, String buyerId);
+    public abstract boolean refundPendingTransaction(String transactionId, String buyerId);
 
     // Finds a pending sale for a specific book and seller.
-    Optional<Transaction> findPendingByBookIdAndSellerId(
+    public abstract Optional<Transaction> findPendingByBookIdAndSellerId(
             String bookId, String sellerId);
 
     // Cancels a pending sale and records the simulated refund.
-    boolean cancelPendingTransaction(String transactionId, String sellerId);
+    public abstract boolean cancelPendingTransaction(String transactionId, String sellerId);
 }

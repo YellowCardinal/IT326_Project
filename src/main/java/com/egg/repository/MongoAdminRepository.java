@@ -12,7 +12,7 @@ import static org.springframework.data.mongodb.core.query.Criteria.where;
 
 /** MongoTemplate-backed implementation of {@link AdminRepository}. */
 @Repository
-public class MongoAdminRepository implements AdminRepository {
+public class MongoAdminRepository extends AdminRepository {
 
     private final MongoTemplate mongoTemplate;
 

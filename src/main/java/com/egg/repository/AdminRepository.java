@@ -6,15 +6,15 @@ import java.util.List;
 import java.util.Optional;
 
 /** Data access operations for admin documents. */
-public interface AdminRepository {
+public abstract class AdminRepository {
 
-    Admin save(Admin admin);
+    public abstract Admin save(Admin admin);
 
-    Optional<Admin> findById(String id);
+    public abstract Optional<Admin> findById(String id);
 
-    Optional<Admin> findByEmail(String email);
+    public abstract Optional<Admin> findByEmail(String email);
 
-    List<Admin> findAll();
+    public abstract List<Admin> findAll();
 
-    void deleteById(String id);
+    public abstract void deleteById(String id);
 }
