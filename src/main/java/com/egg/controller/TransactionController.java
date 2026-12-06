@@ -8,7 +8,10 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
+
+import java.time.Instant;
 
 @RestController
 public class TransactionController {
@@ -18,20 +21,23 @@ public class TransactionController {
         this.transactionService = transactionService;
     }
 
-    // Processes a simulated payment for a book.
+    // Processes a simulated payment for a book and schedules the pickup meeting.
     @PostMapping("/api/books/{bookId}/pay")
     public ResponseEntity<MessageResponse> payForBook(
             @PathVariable String bookId,
+            @RequestBody PayRequest payRequest,
             HttpServletRequest request) {
 
         String email = loggedInStudentEmail(request);
 
         if (email == null) return unauthorized();
 
-        if (!transactionService.payForBook(bookId, email)) {
+        if (!transactionService.payForBook(
+                bookId, email, payRequest.location(), payRequest.meetingTime())) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                     .body(new MessageResponse(
-                            "Payment could not be completed. The book may no longer be available."));
+                            "Payment could not be completed. Check the meeting details; "
+                                    + "the book may also no longer be available."));
         }
 
         return ResponseEntity.ok(
@@ -125,6 +131,9 @@ public class TransactionController {
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                 .body(new MessageResponse("Student login required"));
     }
+
+    // Sent by schedule-meeting.html. meetingTime is an exact UTC moment, e.g. "2026-12-07T20:00:00.000Z"
+    public record PayRequest(String location, Instant meetingTime) { }
 
     public record MessageResponse(String message) { }
 }

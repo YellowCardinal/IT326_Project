@@ -9,6 +9,7 @@ import org.springframework.stereotype.Service;
 import com.egg.repository.BookRepository;
 import java.util.UUID;
 import java.time.Instant;
+import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.List;
@@ -18,23 +19,47 @@ import java.util.Optional;
 public class TransactionService {
     private static final String PENDING = "Pending";
     private static final String COMPLETED = "Completed";
+    private static final int MAX_LOCATION_LENGTH = 100;
 
     private final TransactionRepository transactionRepository;
     private final StudentRepository studentRepository;
     private final BookRepository bookRepository;
+    private final MeetingService meetingService;
 
     public TransactionService(
-            TransactionRepository transactionRepository, StudentRepository studentRepository, BookRepository bookRepository) {
+            TransactionRepository transactionRepository, StudentRepository studentRepository,
+            BookRepository bookRepository, MeetingService meetingService) {
         this.transactionRepository = transactionRepository;
         this.studentRepository = studentRepository;
         this.bookRepository = bookRepository;
+        this.meetingService = meetingService;
     }
 
-    /** Simulates payment and records a book purchase. */
-    public boolean payForBook(String bookId, String buyerEmail) {
+    /**
+     * Simulates payment, records the purchase, and schedules the pickup meeting.
+     * The transaction and the meeting are created together, so if any step fails
+     * everything is undone and the book goes back on sale.
+     */
+    public boolean payForBook(
+            String bookId, String buyerEmail, String location, Instant meetingTime) {
 
         if (bookId == null || bookId.isBlank()
                 || buyerEmail == null || buyerEmail.isBlank()) {
+            return false;
+        }
+
+        // Check the meeting details first, before anything is created.
+        if (location == null || location.isBlank()
+                || location.trim().length() > MAX_LOCATION_LENGTH
+                || meetingTime == null) {
+            return false;
+        }
+        String cleanLocation = location.trim();
+        // Spring stores LocalDateTime using the server's time zone, so convert the same way here.
+        LocalDateTime meetingDateTime =
+                LocalDateTime.ofInstant(meetingTime, ZoneId.systemDefault());
+        if (!meetingService.validateMeeting(
+                new Meeting(null, null, cleanLocation, meetingDateTime, null))) {
             return false;
         }
 
@@ -93,6 +118,22 @@ public class TransactionService {
             }
         } catch (RuntimeException e) {
             transactionRepository.deleteById(transactionId);
+            return false;
+        }
+
+        // Schedule the pickup meeting for this transaction.
+        boolean scheduled;
+        try {
+            scheduled = meetingService.scheduleMeeting(
+                    new Meeting(null, transactionId, cleanLocation, meetingDateTime, null));
+        } catch (RuntimeException e) {
+            scheduled = false;
+        }
+
+        if (!scheduled) {
+            // Undo the purchase so the student isn't charged without a meeting.
+            transactionRepository.deleteById(transactionId);
+            bookRepository.markAsAvailable(bookId);
             return false;
         }
 
@@ -201,8 +242,12 @@ public class TransactionService {
             if (!bookRepository.markUnavailable(bookId)) return false;
 
             // Cancel the pending sale and simulate the buyer's refund.
-            return transactionRepository.cancelPendingTransaction(
+            boolean cancelled = transactionRepository.cancelPendingTransaction(
                     pending.get().getTransactionId(), sellerId);
+
+            // The pickup meeting no longer applies.
+            if (cancelled) cancelMeetingFor(pending.get().getTransactionId());
+            return cancelled;
         }
 
         // If there is no pending sale, only an available listing can be canceled.
@@ -254,8 +299,17 @@ public class TransactionService {
 
         if (!refundSuccessful) return false;
 
+        // The pickup meeting no longer applies.
+        cancelMeetingFor(transactionId);
+
         // Put the original book listing back on the marketplace.
         return bookRepository.markAsAvailable(transaction.getBookId());
+    }
+
+    // Cancels the meeting for a transaction, if it has one
+    private void cancelMeetingFor(String transactionId) {
+        transactionRepository.findMeetingByTransactionId(transactionId)
+                .ifPresent(meeting -> meetingService.cancelMeeting(meeting.getMeetingId()));
     }
 
     // The session only stores the email, but transactions store the buyer's id

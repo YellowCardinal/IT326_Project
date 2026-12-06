@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Schedule Meeting</title>
+  <style>
+    main { text-align: center; margin-top: 40px; }
+    label { display: block; margin-bottom: 4px; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Schedule Meeting</h1>
+    <p id="status">Loading book...</p>
+
+    <div id="schedule-form" hidden>
+      <h3 id="book-title"></h3>
+      <p>Price: <span id="book-price"></span></p>
+      <p>Choose where and when you will meet the seller to pick up the book.</p>
+
+      <p>
+        <label for="meeting-location">Meeting location</label>
+        <select id="meeting-location">
+          <option value="">Choose a location...</option>
+        </select>
+      </p>
+
+      <p>
+        <label for="meeting-time">Meeting date and time</label>
+        <input type="datetime-local" id="meeting-time">
+      </p>
+
+      <p>Payment is simulated for this project. No real money will be transferred.</p>
+      <button type="button" id="pay-button">Pay for book</button>
+      <p id="pay-status"></p>
+    </div>
+
+    <p><a id="back-link" href="/discover">Back to books for sale</a></p>
+  </main>
+  <script>
+    // Add or remove meeting spots here. The server only checks that a location was chosen.
+    const MEETING_LOCATIONS = ['Student Center', 'Milner Library'];
+
+    const bookId = new URLSearchParams(window.location.search).get('bookId');
+    let bookTitle = '';
+    let bookPrice = '';
+
+    // Formats a Date the way a datetime-local input expects (local time, no seconds)
+    function localInputValue(date) {
+      const pad = (n) => String(n).padStart(2, '0');
+      return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}` +
+        `T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+    }
+
+    async function loadBook() {
+      const status = document.getElementById('status');
+      if (!bookId) {
+        status.textContent = 'No book selected.';
+        return;
+      }
+      document.getElementById('back-link').href =
+        `/book-details?bookId=${encodeURIComponent(bookId)}`;
+
+      try {
+        const response = await fetch(`/api/books/${encodeURIComponent(bookId)}`);
+        if (response.status === 401) {
+          window.location.assign('/student-login');
+          return;
+        }
+        if (response.status === 404) {
+          status.textContent = 'This book is not listed for sale.';
+          return;
+        }
+        if (!response.ok) throw new Error('Could not load book');
+
+        const b = await response.json();
+        bookTitle = b.title ?? '';
+        bookPrice = b.price == null ? '' : `$${Number(b.price).toFixed(2)}`;
+        document.getElementById('book-title').textContent = bookTitle;
+        document.getElementById('book-price').textContent = bookPrice;
+
+        const select = document.getElementById('meeting-location');
+        for (const place of MEETING_LOCATIONS) {
+          const option = document.createElement('option');
+          option.value = place;
+          option.textContent = place;
+          select.appendChild(option);
+        }
+
+        // Don't let the picker offer times that have already passed
+        document.getElementById('meeting-time').min = localInputValue(new Date());
+
+        status.textContent = '';
+        document.getElementById('schedule-form').hidden = false;
+      } catch (error) {
+        status.textContent = 'Could not load book.';
+      }
+    }
+
+    async function submitPayment() {
+      const payStatus = document.getElementById('pay-status');
+      const payButton = document.getElementById('pay-button');
+      const location = document.getElementById('meeting-location').value;
+      const timeValue = document.getElementById('meeting-time').value;
+
+      if (!location) {
+        payStatus.textContent = 'Please choose a meeting location.';
+        return;
+      }
+      if (!timeValue) {
+        payStatus.textContent = 'Please choose a meeting date and time.';
+        return;
+      }
+
+      // The picker value is local time; Date + toISOString turns it into an exact UTC moment
+      const meetingDate = new Date(timeValue);
+      if (Number.isNaN(meetingDate.getTime()) || meetingDate <= new Date()) {
+        payStatus.textContent = 'The meeting time must be in the future.';
+        return;
+      }
+
+      if (!window.confirm(
+        `Pay ${bookPrice} for "${bookTitle}" and meet at ${location} on ` +
+        `${meetingDate.toLocaleString()}?`)) {
+        return;
+      }
+
+      payButton.disabled = true;
+      payStatus.textContent = 'Processing simulated payment...';
+
+      try {
+        const response = await fetch(`/api/books/${encodeURIComponent(bookId)}/pay`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ location, meetingTime: meetingDate.toISOString() })
+        });
+
+        if (response.status === 401) {
+          window.location.assign('/student-login');
+          return;
+        }
+
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok) {
+          throw new Error(result.message || 'Payment could not be completed.');
+        }
+
+        window.location.assign('/view-transaction');
+      } catch (error) {
+        payStatus.textContent = error.message || 'Payment could not be completed.';
+        payButton.disabled = false;
+      }
+    }
+
+    document.getElementById('pay-button').addEventListener('click', submitPayment);
+    loadBook();
+  </script>
+</body>
+</html>

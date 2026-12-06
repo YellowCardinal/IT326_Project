@@ -153,55 +153,15 @@
       }
     }
 
-    async function submitBookPayment() {
+    function goToScheduleMeeting() {
       const bookId = new URLSearchParams(window.location.search).get('bookId');
-      const payButton = document.getElementById('pay-button');
-      const payStatus = document.getElementById('pay-status');
-
-      if (!window.confirm('Are you sure you want to purchase this book?')) {
-        return;
-      }
-
-      payButton.disabled = true;
-      payStatus.textContent = 'Processing simulated payment...';
-
-      try {
-        const response = await fetch(
-          `/api/books/${encodeURIComponent(bookId)}/pay`,
-          { method: 'POST' }
-        );
-
-        if (response.status === 401) {
-          window.location.assign('/student-login');
-          return;
-        }
-
-        const result = await response.json();
-
-        if (!response.ok) {
-          throw new Error(result.message || 'Payment could not be completed.');
-        }
-
-        payStatus.textContent = result.message;
-        document.getElementById('report-section').hidden = true;
-
-        const transactionsLink = document.createElement('a');
-        transactionsLink.href = '/view-transaction';
-        transactionsLink.textContent = ' View My Transactions';
-
-        payStatus.appendChild(transactionsLink);
-
-      } catch (error) {
-        payStatus.textContent =
-          error.message || 'Payment could not be completed.';
-        payButton.disabled = false;
-      }
+      window.location.assign(`/schedule-meeting?bookId=${encodeURIComponent(bookId)}`);
     }
 
     document.getElementById('report-button')
       .addEventListener('click', submitBookReport);
-    document.getElementById('pay-button')
-      .addEventListener('click', submitBookPayment);
+    document.getElementById('schedule-button')
+      .addEventListener('click', goToScheduleMeeting);
     loadBook();
   </script>
 </body>
