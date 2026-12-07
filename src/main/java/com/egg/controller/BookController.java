@@ -1,16 +1,18 @@
 package com.egg.controller;
 
-import com.egg.service.BookService;
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpSession;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.egg.service.BookService;
+
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpSession;
 
 @RestController
 public class BookController {
@@ -53,6 +55,23 @@ public class BookController {
 
         return ResponseEntity.ok(bookService.findBooksByAuthor(author, email));
    }
+   
+   @GetMapping("/books/search/isbn")
+   public ResponseEntity<?> searchBookByISBN(
+            @RequestParam String isbn,
+            HttpServletRequest request) {
+
+        HttpSession session = request.getSession(false);
+
+        if (session == null || !"STUDENT".equals(session.getAttribute("loggedInAccountRole"))) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                    .body(new MessageResponse("Student login required"));
+        }
+
+        String email = (String) session.getAttribute("loggedInAccountEmail");
+
+        return ResponseEntity.ok(bookService.findBooksByISBN(isbn, email));
+    }
     
      @GetMapping("/api/books/for-sale")
     public ResponseEntity<?> booksForSale(HttpServletRequest request) {

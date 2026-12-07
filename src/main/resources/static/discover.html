@@ -27,6 +27,13 @@
           Search by Author
         </button>
       </p>
+
+      <p>
+        <input type="text" id="isbn-search" placeholder="Enter ISBN" />
+        <button type="button" id="search-isbn-button">
+          Search by ISBN
+        </button>
+      </p>
       <p>
         <button type="button" id="clear-search-button">Clear Search</button>
       </p>
@@ -107,6 +114,12 @@
         loadBooks(`/books/search/author?author=${encodeURIComponent(author)}`);
       }
 
+      function searchByISBN() {
+        const isbn = document.getElementById("isbn-search").value.trim();
+
+        loadBooks(`/books/search/isbn?isbn=${encodeURIComponent(isbn)}`);
+      }
+
       document
         .getElementById("search-title-button")
         .addEventListener("click", searchByTitle);
@@ -114,12 +127,17 @@
       document
         .getElementById("search-author-button")
         .addEventListener("click", searchByAuthor);
+        
+      document
+        .getElementById("search-isbn-button")
+        .addEventListener("click", searchByISBN);
 
       document
         .getElementById("clear-search-button")
         .addEventListener("click", () => {
           document.getElementById("title-search").value = "";
           document.getElementById("author-search").value = "";
+          document.getElementById("isbn-search").value = "";
           loadBooks();
         });
 
