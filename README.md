@@ -9,21 +9,23 @@ Enter the project root folder
 
 To run:
 
-1. Make sure you have java 21 installed and configured as your JAVA_HOME enviornment variable
-Download from: https://adoptium.net/temurin/releases
+1. Make sure you have java 21 installed and configured as your JAVA_HOME and PATH environment variable
 
-2. Type ".\mvnw.cmd clean spring-boot:run" from project root folder in terminal.
+2. Download from: https://adoptium.net/temurin/releases
+On windows 11 you can do this by:
+Settings > System > About > Advanced System Settings(Under Device Info) > Environment Variables > Select Path under System Variables. > Click Edit >
+Add in %java 21 install location%\Eclipse Adoptium\jdk-21.0.12.101-hotspot\bin > Move it to the top.
+Edit your JAVA_HOME environment variable in the same way or click new, name it "JAVA_HOME" and add in the java 21 /bin file and move it to the top. 
 
-3. Open a browser and type "http://localhost:8080" as the url
+3. Type ".\mvnw.cmd clean spring-boot:run" from project root folder in terminal.
 
-4. press ctrl c in terminal to stop hosting.
+4. Open a browser and type "http://localhost:8080" as the url
+
+5. press ctrl c in terminal to stop hosting.
 
 MongoDB connection:
 
-- Put the connection URI in the project root `.env` file as `MONGODB_URI=...`. The app loads this file when it starts.
-- The default `.env` connects to `mongodb://localhost:27017/it326_group_project`; start a local MongoDB server to use it.
-- For MongoDB Atlas, replace the value in `.env` with your Atlas connection URI. Keep `.env` private; it is excluded from Git. A shareable template is in `.env.example`.
-- `StudentRepository` provides standard MongoDB CRUD operations and `findByIsuEmail` for looking up a student by their ISU email.
+- Put the connection URI in the project root `.env` file as `MONGODB_URI=...`.
 
 To get new changes:
 git pull origin main
