@@ -3,38 +3,204 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="stylesheet" href="/css/output.css" />
     <title>Reggie Books</title>
-    <style>
-      main {
-        position: absolute;
-        top: 50%;
-        left: 50%;
-        transform: translate(-50%, -50%);
-        text-align: center;
-      }
-    </style>
   </head>
+
   <body>
-    <main>
-      <h1>Reggie Books</h1>
-      <p>
-        <a id="student-login-link" href="/student-login"
-          ><button type="button">Student Login</button></a
-        >
-      </p>
-      <p>
-        <a id="student-register-link" href="/student-register"
-          ><button type="button">Create Student Account</button></a
-        >
-      </p>
-      <p>
-        <a id="admin-login-link" href="/admin-login"
-          ><button type="button">Admin Login</button></a
-        >
-      </p>
-      <button id="logout-button" type="button" hidden>Logout</button>
-      <p id="welcome">Welcome</p>
+    <main class="min-h-screen grid lg:grid-cols-2">
+      <section
+        class="relative overflow-hidden bg-reggie-black text-white flex flex-col justify-between p-8 sm:p-12 lg:p-16"
+      >
+        <div
+          class="pointer-events-none absolute inset-0 bg-linear-to-br from-reggie-red/30 via-transparent to-transparent"
+        ></div>
+
+        <div
+          class="pointer-events-none absolute -top-32 -right-32 w-96 h-96 rounded-full bg-reggie-red/20 blur-3xl"
+        ></div>
+
+        <div
+          class="pointer-events-none absolute bottom-0 left-0 w-72 h-72 rounded-full bg-reggie-red/10 blur-3xl"
+        ></div>
+
+        <div class="relative flex items-center gap-4">
+          <div
+            class="w-12 h-12 rounded-xl bg-reggie-red flex items-center justify-center shadow-brand"
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="26"
+              height="26"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M12 7v14" />
+              <path
+                d="M3 18V5a1 1 0 0 1 1-1h3a5 5 0 0 1 5 5 5 5 0 0 1 5-5h3a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-4a4 4 0 0 0-4 2 4 4 0 0 0-4-2H4a1 1 0 0 1-1-1Z"
+              />
+            </svg>
+          </div>
+
+          <div>
+            <p class="font-heading font-bold text-xl">Reggie Books</p>
+            <p class="text-xs text-white/60">Illinois State University</p>
+          </div>
+        </div>
+
+        <div class="relative py-16 lg:py-24">
+          <span
+            class="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-2 text-xs font-medium tracking-wider text-white/80"
+          >
+            <span class="w-2 h-2 rounded-full bg-red-400"></span>
+            BUILT FOR REDBIRDS
+          </span>
+
+          <h1
+            class="mt-8 text-4xl sm:text-5xl xl:text-6xl 2xl:text-7xl font-heading font-bold tracking-tight leading-[1.1]"
+          >
+            Your campus.
+            <br />
+            Your books.
+            <br />
+            <span class="text-red-400">Your marketplace.</span>
+          </h1>
+
+          <p class="mt-8 max-w-lg text-lg leading-relaxed text-white/65">
+            Buy and sell textbooks, connect with fellow Redbirds, and make your
+            college experience more affordable.
+          </p>
+
+          <div class="mt-10 h-1 w-20 rounded-full bg-reggie-red"></div>
+
+          <div class="mt-12 grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div
+              class="rounded-2xl border border-white/10 bg-white/5 p-4 backdrop-blur-sm transition-colors hover:bg-white/10"
+            >
+              <p class="text-2xl font-bold text-white">01</p>
+              <p class="mt-2 text-sm text-white/60">Discover books</p>
+            </div>
+
+            <div
+              class="rounded-2xl border border-white/10 bg-white/5 p-4 backdrop-blur-sm transition-colors hover:bg-white/10"
+            >
+              <p class="text-2xl font-bold text-white">02</p>
+              <p class="mt-2 text-sm text-white/60">Sell textbooks</p>
+            </div>
+
+            <div
+              class="rounded-2xl border border-white/10 bg-white/5 p-4 backdrop-blur-sm transition-colors hover:bg-white/10"
+            >
+              <p class="text-2xl font-bold text-white">03</p>
+              <p class="mt-2 text-sm text-white/60">Connect on campus</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="relative border-t border-white/10 pt-6">
+          <p class="text-sm text-white/50">
+            Built for the Illinois State University community.
+          </p>
+        </div>
+      </section>
+
+      <section
+        class="relative flex items-center justify-center bg-reggie-background px-6 py-16 sm:px-12"
+      >
+        <div class="w-full max-w-md">
+          <div class="mb-10">
+            <span
+              class="text-xs font-bold uppercase tracking-[0.2em] text-reggie-red"
+            >
+              Get Started
+            </span>
+
+            <h2
+              class="mt-4 text-4xl sm:text-5xl font-heading font-bold text-reggie-black"
+            >
+              Welcome to
+              <br />
+              Reggie Books.
+            </h2>
+
+            <p class="mt-4 text-reggie-muted leading-relaxed">
+              Your university textbook marketplace starts here.
+            </p>
+          </div>
+
+          <div
+            class="rounded-3xl border border-reggie-border bg-white p-6 sm:p-8 shadow-card"
+          >
+            <p
+              id="welcome"
+              class="mb-6 text-lg font-semibold text-reggie-black"
+            >
+              Welcome
+            </p>
+
+            <div class="space-y-4">
+              <p>
+                <a id="student-login-link" href="/student-login">
+                  <button
+                    type="button"
+                    class="w-full rounded-xl bg-reggie-red px-6 py-4 font-semibold text-white shadow-brand transition-all duration-300 hover:bg-reggie-dark-red hover:-translate-y-0.5"
+                  >
+                    Student Login
+                  </button>
+                </a>
+              </p>
+
+              <p>
+                <a id="student-register-link" href="/student-register">
+                  <button
+                    type="button"
+                    class="w-full rounded-xl border border-reggie-border bg-white px-6 py-4 font-semibold text-reggie-black transition-all duration-300 hover:border-reggie-red hover:bg-reggie-light-red hover:text-reggie-red"
+                  >
+                    Create Student Account
+                  </button>
+                </a>
+              </p>
+
+              <div class="flex items-center gap-4 py-2">
+                <div class="h-px flex-1 bg-reggie-border"></div>
+                <span class="text-xs text-reggie-muted">OR</span>
+                <div class="h-px flex-1 bg-reggie-border"></div>
+              </div>
+
+              <p>
+                <a id="admin-login-link" href="/admin-login">
+                  <button
+                    type="button"
+                    class="w-full rounded-xl px-6 py-3 text-sm font-medium text-reggie-muted transition-colors duration-300 hover:bg-slate-100 hover:text-reggie-black"
+                  >
+                    Admin Login
+                  </button>
+                </a>
+              </p>
+
+              <button
+                id="logout-button"
+                type="button"
+                hidden
+                class="w-full rounded-xl bg-reggie-red px-6 py-4 font-semibold text-white transition-colors duration-300 hover:bg-reggie-dark-red"
+              >
+                Logout
+              </button>
+            </div>
+          </div>
+
+          <p class="mt-8 text-center text-xs text-reggie-muted">
+            Made for Redbirds.
+          </p>
+        </div>
+      </section>
     </main>
+
     <script>
       const welcome = document.getElementById("welcome");
       const studentLoginLink = document.getElementById("student-login-link");

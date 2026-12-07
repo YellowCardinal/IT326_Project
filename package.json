@@ -1,0 +1,17 @@
+{
+  "name": "it326_project",
+  "version": "1.0.0",
+  "description": "To get repository:",
+  "main": "index.js",
+  "scripts": {
+    "build:css": "tailwindcss -i ./src/main/resources/styles/input.css -o ./src/main/resources/static/css/output.css --minify",
+    "watch:css": "tailwindcss -i ./src/main/resources/styles/input.css -o ./src/main/resources/static/css/output.css --watch"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.3.5",
+    "tailwindcss": "^4.3.5"
+  }
+}

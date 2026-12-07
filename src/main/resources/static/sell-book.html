@@ -1,81 +1,605 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="/css/output.css" />
     <title>Sell a Book</title>
-    <style>
-        body { font-family: Arial, sans-serif; max-width: 520px; margin: 40px auto; padding: 0 16px; }
-        label { display: block; margin-top: 12px; font-weight: bold; }
-        input, textarea, select { width: 100%; padding: 8px; margin-top: 4px; box-sizing: border-box; }
-        button { margin-top: 18px; padding: 10px 16px; cursor: pointer; }
-        #status { margin-top: 14px; font-weight: bold; }
-    </style>
-</head>
-<body>
-    <h1>Sell a Book</h1>
-    <form id="sellBookForm">
-        <label for="title">Book Title</label>
-        <input type="text" id="title" name="title" required>
+  </head>
 
-        <label for="author">Author</label>
-        <input type="text" id="author" name="author" required>
+  <body class="min-h-screen bg-reggie-background">
+    <header class="border-b border-reggie-border bg-white">
+      <div
+        class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-6 py-5 lg:px-8"
+      >
+        <div class="flex items-center gap-3">
+          <div
+            class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-reggie-red text-white shadow-brand"
+          >
+            <svg
+              width="26"
+              height="26"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M12 7v14" />
+              <path
+                d="M3 18V5a1 1 0 0 1 1-1h3a5 5 0 0 1 5 5 5 5 0 0 1 5-5h3a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-4a4 4 0 0 0-4 2 4 4 0 0 0-4-2H4a1 1 0 0 1-1-1Z"
+              />
+            </svg>
+          </div>
 
-        <label for="isbn">ISBN</label>
-        <input type="text" id="isbn" name="isbn" required>
+          <div>
+            <p class="font-heading text-xl font-bold text-reggie-black">
+              Reggie Books
+            </p>
+            <p class="text-xs text-reggie-muted">Illinois State University</p>
+          </div>
+        </div>
 
-        <label for="condition">Condition</label>
-        <select id="condition" name="condition" required>
-            <option value="New">New</option>
-            <option value="Like New">Like New</option>
-            <option value="Good">Good</option>
-            <option value="Fair">Fair</option>
-        </select>
+        <span
+          class="hidden rounded-full bg-reggie-light-red px-4 py-2 text-xs font-semibold text-reggie-red sm:inline-flex"
+        >
+          Student Portal
+        </span>
+      </div>
+    </header>
 
-        <label for="price">Price ($)</label>
-        <input type="number" id="price" name="price" step="0.01" min="0" required>
+    <main class="mx-auto max-w-7xl px-6 py-10 lg:px-8 lg:py-12">
+      <a
+        href="/student-home.html"
+        class="inline-flex items-center gap-2 text-sm font-semibold text-reggie-muted transition-colors hover:text-reggie-red"
+      >
+        <svg
+          width="18"
+          height="18"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M19 12H5" />
+          <path d="m12 19-7-7 7-7" />
+        </svg>
+        Back to Student Home
+      </a>
 
-        <label for="description">Description</label>
-        <textarea id="description" name="description" rows="3"></textarea>
+      <div class="mt-8 mb-8">
+        <p class="text-xs font-bold uppercase tracking-[0.2em] text-reggie-red">
+          Marketplace
+        </p>
 
-        <button type="submit">List Book for Sale</button>
-    </form>
+        <h1 class="mt-3 text-3xl font-bold text-reggie-black sm:text-4xl">
+          Sell a Book
+        </h1>
 
-    <p id="status"></p>
-    <p><a href="/student-home.html">Back to Student Home</a></p>
+        <p class="mt-3 text-sm text-reggie-muted">
+          Create a listing and connect with students looking for their next
+          textbook.
+        </p>
+      </div>
+
+      <section
+        class="relative overflow-hidden rounded-3xl bg-reggie-black p-8 text-white shadow-card sm:p-10"
+      >
+        <div
+          class="pointer-events-none absolute inset-0 bg-linear-to-br from-reggie-red/30 via-transparent to-transparent"
+        ></div>
+
+        <div
+          class="pointer-events-none absolute -right-24 -top-32 h-96 w-96 rounded-full bg-reggie-red/25 blur-3xl"
+        ></div>
+
+        <div
+          class="relative flex flex-col items-start gap-6 sm:flex-row sm:items-center"
+        >
+          <div
+            class="flex h-24 w-24 shrink-0 items-center justify-center rounded-2xl border border-white/15 bg-white/10 text-white"
+          >
+            <svg
+              width="44"
+              height="44"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path
+                d="M20 13.5V7a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v12a2 2 0 0 1 2-2h7"
+              />
+              <path d="M4 19a2 2 0 0 0 2 2h7" />
+              <path d="M8 9h8M8 13h5" />
+              <path d="M18 15v6M15 18h6" />
+            </svg>
+          </div>
+
+          <div>
+            <span
+              class="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-medium text-white/80"
+            >
+              <span class="h-2 w-2 rounded-full bg-red-400"></span>
+              SELL WITH REGGIE BOOKS
+            </span>
+
+            <h2 class="mt-4 text-3xl font-bold sm:text-4xl">
+              Give your books a
+              <span class="text-red-400">second chapter.</span>
+            </h2>
+
+            <p class="mt-3 max-w-xl text-sm leading-relaxed text-white/65">
+              Turn textbooks you no longer need into opportunities for fellow
+              Redbirds.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <div class="mt-8 grid grid-cols-1 items-start gap-8 lg:grid-cols-3">
+        <section
+          class="rounded-3xl border border-reggie-border bg-white p-6 shadow-card sm:p-8 lg:col-span-2"
+        >
+          <div class="border-b border-reggie-border pb-6">
+            <h2 class="text-xl font-bold text-reggie-black">
+              Create Your Listing
+            </h2>
+
+            <p class="mt-2 text-sm text-reggie-muted">
+              Enter the information about the book you would like to sell.
+            </p>
+          </div>
+
+          <form id="sellBookForm" class="mt-8 space-y-8">
+            <div>
+              <div class="mb-6 flex items-center gap-3">
+                <span
+                  class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-reggie-light-red text-sm font-bold text-reggie-red"
+                >
+                  01
+                </span>
+
+                <div>
+                  <h3 class="font-bold text-reggie-black">Book Information</h3>
+
+                  <p class="mt-1 text-xs text-reggie-muted">
+                    Help buyers identify your textbook.
+                  </p>
+                </div>
+              </div>
+
+              <div class="space-y-6">
+                <div>
+                  <label
+                    for="title"
+                    class="mb-2 block text-sm font-semibold text-reggie-black"
+                  >
+                    Book Title <span class="text-reggie-red">*</span>
+                  </label>
+
+                  <input
+                    type="text"
+                    id="title"
+                    name="title"
+                    required
+                    placeholder="e.g. Introduction to Java Programming"
+                    class="w-full rounded-xl border border-reggie-border bg-reggie-background px-4 py-3.5 text-sm text-reggie-black placeholder:text-reggie-muted transition-all duration-200 focus:border-reggie-red focus:outline-none focus:ring-4 focus:ring-reggie-red/10"
+                  />
+                </div>
+
+                <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
+                  <div>
+                    <label
+                      for="author"
+                      class="mb-2 block text-sm font-semibold text-reggie-black"
+                    >
+                      Author <span class="text-reggie-red">*</span>
+                    </label>
+
+                    <input
+                      type="text"
+                      id="author"
+                      name="author"
+                      required
+                      placeholder="Enter author's name"
+                      class="w-full rounded-xl border border-reggie-border bg-reggie-background px-4 py-3.5 text-sm text-reggie-black placeholder:text-reggie-muted transition-all duration-200 focus:border-reggie-red focus:outline-none focus:ring-4 focus:ring-reggie-red/10"
+                    />
+                  </div>
+
+                  <div>
+                    <label
+                      for="isbn"
+                      class="mb-2 block text-sm font-semibold text-reggie-black"
+                    >
+                      ISBN <span class="text-reggie-red">*</span>
+                    </label>
+
+                    <input
+                      type="text"
+                      id="isbn"
+                      name="isbn"
+                      required
+                      placeholder="Enter book ISBN"
+                      class="w-full rounded-xl border border-reggie-border bg-reggie-background px-4 py-3.5 text-sm text-reggie-black placeholder:text-reggie-muted transition-all duration-200 focus:border-reggie-red focus:outline-none focus:ring-4 focus:ring-reggie-red/10"
+                    />
+
+                    <p class="mt-2 text-xs text-reggie-muted">
+                      Usually found near the barcode on your book.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="border-t border-reggie-border pt-8">
+              <div class="mb-6 flex items-center gap-3">
+                <span
+                  class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-reggie-light-red text-sm font-bold text-reggie-red"
+                >
+                  02
+                </span>
+
+                <div>
+                  <h3 class="font-bold text-reggie-black">
+                    Condition &amp; Pricing
+                  </h3>
+
+                  <p class="mt-1 text-xs text-reggie-muted">
+                    Describe the condition and set your selling price.
+                  </p>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
+                <div>
+                  <label
+                    for="condition"
+                    class="mb-2 block text-sm font-semibold text-reggie-black"
+                  >
+                    Condition <span class="text-reggie-red">*</span>
+                  </label>
+
+                  <select
+                    id="condition"
+                    name="condition"
+                    required
+                    class="w-full cursor-pointer rounded-xl border border-reggie-border bg-reggie-background px-4 py-3.5 text-sm text-reggie-black transition-all duration-200 focus:border-reggie-red focus:outline-none focus:ring-4 focus:ring-reggie-red/10"
+                  >
+                    <option value="New">New</option>
+                    <option value="Like New">Like New</option>
+                    <option value="Good">Good</option>
+                    <option value="Fair">Fair</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label
+                    for="price"
+                    class="mb-2 block text-sm font-semibold text-reggie-black"
+                  >
+                    Price ($) <span class="text-reggie-red">*</span>
+                  </label>
+
+                  <div class="relative">
+                    <span
+                      class="pointer-events-none absolute inset-y-0 left-4 flex items-center text-sm font-semibold text-reggie-muted"
+                    >
+                      $
+                    </span>
+
+                    <input
+                      type="number"
+                      id="price"
+                      name="price"
+                      step="0.01"
+                      min="0"
+                      required
+                      placeholder="0.00"
+                      class="w-full rounded-xl border border-reggie-border bg-reggie-background py-3.5 pr-4 pl-9 text-sm text-reggie-black placeholder:text-reggie-muted transition-all duration-200 focus:border-reggie-red focus:outline-none focus:ring-4 focus:ring-reggie-red/10"
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="border-t border-reggie-border pt-8">
+              <div class="mb-6 flex items-center gap-3">
+                <span
+                  class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-reggie-light-red text-sm font-bold text-reggie-red"
+                >
+                  03
+                </span>
+
+                <div>
+                  <h3 class="font-bold text-reggie-black">
+                    Additional Details
+                  </h3>
+
+                  <p class="mt-1 text-xs text-reggie-muted">
+                    Give buyers more information about your book.
+                  </p>
+                </div>
+              </div>
+
+              <div class="mb-2 flex items-center justify-between gap-3">
+                <label
+                  for="description"
+                  class="text-sm font-semibold text-reggie-black"
+                >
+                  Description
+                </label>
+
+                <span
+                  class="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-reggie-muted"
+                >
+                  Optional
+                </span>
+              </div>
+
+              <textarea
+                id="description"
+                name="description"
+                rows="3"
+                placeholder="Mention any highlighting, notes, wear, or other useful information about your textbook..."
+                class="min-h-32 w-full resize-y rounded-xl border border-reggie-border bg-reggie-background px-4 py-3.5 text-sm leading-relaxed text-reggie-black placeholder:text-reggie-muted transition-all duration-200 focus:border-reggie-red focus:outline-none focus:ring-4 focus:ring-reggie-red/10"
+              ></textarea>
+            </div>
+
+            <div
+              class="flex flex-col gap-4 border-t border-reggie-border pt-6 sm:flex-row sm:items-center sm:justify-between"
+            >
+              <p class="text-xs text-reggie-muted">
+                <span class="font-bold text-reggie-red">*</span>
+                Indicates a required field.
+              </p>
+
+              <button
+                type="submit"
+                class="inline-flex items-center justify-center gap-2 rounded-xl bg-reggie-red px-6 py-4 text-sm font-semibold text-white shadow-brand transition-all duration-300 hover:-translate-y-0.5 hover:bg-reggie-dark-red"
+              >
+                <svg
+                  width="20"
+                  height="20"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M12 5v14M5 12h14" />
+                </svg>
+                List Book for Sale
+              </button>
+            </div>
+          </form>
+
+          <p
+            id="status"
+            class="mt-6 rounded-xl border border-reggie-border bg-reggie-background p-4 text-sm font-semibold text-reggie-black empty:hidden"
+          ></p>
+        </section>
+
+        <aside class="space-y-6">
+          <section
+            class="rounded-3xl border border-reggie-border bg-white p-6 shadow-card"
+          >
+            <div
+              class="flex h-12 w-12 items-center justify-center rounded-xl bg-reggie-light-red text-reggie-red"
+            >
+              <svg
+                width="24"
+                height="24"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M9 18h6M10 22h4" />
+                <path d="M9 15c0-2-4-3-4-7a7 7 0 0 1 14 0c0 4-4 5-4 7" />
+              </svg>
+            </div>
+
+            <h2 class="mt-5 text-xl font-bold text-reggie-black">
+              Seller Tips
+            </h2>
+
+            <p class="mt-2 text-sm leading-relaxed text-reggie-muted">
+              Make your listing more helpful to potential buyers.
+            </p>
+
+            <div class="mt-6 space-y-5">
+              <div class="flex items-start gap-3">
+                <div
+                  class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-green-50 text-reggie-success"
+                >
+                  <svg
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="m5 12 4 4L19 6" />
+                  </svg>
+                </div>
+
+                <div>
+                  <h3 class="text-sm font-semibold text-reggie-black">
+                    Use accurate information
+                  </h3>
+
+                  <p class="mt-1 text-xs leading-relaxed text-reggie-muted">
+                    Double-check your title, author, and ISBN before listing.
+                  </p>
+                </div>
+              </div>
+
+              <div class="flex items-start gap-3">
+                <div
+                  class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-green-50 text-reggie-success"
+                >
+                  <svg
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="m5 12 4 4L19 6" />
+                  </svg>
+                </div>
+
+                <div>
+                  <h3 class="text-sm font-semibold text-reggie-black">
+                    Price competitively
+                  </h3>
+
+                  <p class="mt-1 text-xs leading-relaxed text-reggie-muted">
+                    Consider the condition and original cost of your textbook.
+                  </p>
+                </div>
+              </div>
+
+              <div class="flex items-start gap-3">
+                <div
+                  class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-green-50 text-reggie-success"
+                >
+                  <svg
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="m5 12 4 4L19 6" />
+                  </svg>
+                </div>
+
+                <div>
+                  <h3 class="text-sm font-semibold text-reggie-black">
+                    Be transparent
+                  </h3>
+
+                  <p class="mt-1 text-xs leading-relaxed text-reggie-muted">
+                    Clearly describe any damage, highlighting, or missing
+                    materials.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section
+            class="rounded-3xl border border-reggie-red/15 bg-reggie-light-red p-6"
+          >
+            <div class="flex items-center gap-3">
+              <div
+                class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-reggie-red"
+              >
+                <svg
+                  width="22"
+                  height="22"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8Z"
+                  />
+                </svg>
+              </div>
+
+              <h3 class="font-bold text-reggie-red">
+                Redbirds Helping Redbirds
+              </h3>
+            </div>
+
+            <p class="mt-4 text-sm leading-relaxed text-reggie-muted">
+              Every textbook you list is an opportunity to help another student
+              save money and succeed academically.
+            </p>
+          </section>
+        </aside>
+      </div>
+
+      <footer
+        class="mt-12 flex flex-col items-center justify-between gap-4 border-t border-reggie-border py-8 sm:flex-row"
+      >
+        <div>
+          <p class="text-sm font-bold text-reggie-black">Reggie Books</p>
+          <p class="mt-1 text-xs text-reggie-muted">
+            Illinois State University
+          </p>
+        </div>
+
+        <p class="text-xs text-reggie-muted">Made for Redbirds.</p>
+      </footer>
+    </main>
 
     <script>
-        document.getElementById("sellBookForm").addEventListener("submit", async (e) => {
-            e.preventDefault();
-            const statusEl = document.getElementById("status");
+      document
+        .getElementById("sellBookForm")
+        .addEventListener("submit", async (e) => {
+          e.preventDefault();
+          const statusEl = document.getElementById("status");
 
-            const payload = {
-                title: document.getElementById("title").value.trim(),
-                author: document.getElementById("author").value.trim(),
-                isbn: document.getElementById("isbn").value.trim(),
-                condition: document.getElementById("condition").value,
-                price: parseFloat(document.getElementById("price").value),
-                description: document.getElementById("description").value.trim()
-            };
+          const payload = {
+            title: document.getElementById("title").value.trim(),
+            author: document.getElementById("author").value.trim(),
+            isbn: document.getElementById("isbn").value.trim(),
+            condition: document.getElementById("condition").value,
+            price: parseFloat(document.getElementById("price").value),
+            description: document.getElementById("description").value.trim(),
+          };
 
-            try {
-                const res = await fetch("/api/books", {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify(payload)
-                });
+          try {
+            const res = await fetch("/api/books", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(payload),
+            });
 
-                if (res.ok) {
-                    statusEl.textContent = "Book listed successfully!";
-                    e.target.reset();
-                } else {
-                const error = await res.text();
-                statusEl.textContent = "Failed to list book: " + error;
-                }
-            } catch (err) {
-                statusEl.textContent = "Error connecting to server.";
+            if (res.ok) {
+              statusEl.textContent = "Book listed successfully!";
+              e.target.reset();
+            } else {
+              const error = await res.text();
+              statusEl.textContent = "Failed to list book: " + error;
             }
+          } catch (err) {
+            statusEl.textContent = "Error connecting to server.";
+          }
         });
     </script>
-</body>
+  </body>
 </html>

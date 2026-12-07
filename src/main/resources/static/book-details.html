@@ -1,167 +1,499 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Book Details</title>
-  <style>
-    main { text-align: center; margin-top: 40px; }
-    table { margin: 0 auto; text-align: left; }
-    th { padding-right: 16px; }
-  </style>
-</head>
-<body>
-  <main>
-    <h1>Book Details</h1>
-    <p id="status">Loading book...</p>
-    <table id="details" hidden cellpadding="6">
-      <tbody id="details-body"></tbody>
-    </table>
-    <div id="schedule-section" hidden>
-        <h3>Purchase This Book</h3>
-        <p>Choose a meeting place and time, then pay to finish your purchase.</p>
-        <button type="button" id="schedule-button">
-          Schedule meeting
-      </button>
-    </div>
-    <div id="report-section" hidden>
-      <h3>Report This Book</h3>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="stylesheet" href="/css/output.css" />
+    <title>Book Details</title>
+  </head>
 
-      <p>If this book is invalid or violates listing requirements,
-         you can report it to an administrator.</p>
+  <body class="min-h-screen bg-reggie-background">
+    <header class="border-b border-reggie-border bg-white">
+      <div
+        class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-6 py-5 lg:px-8"
+      >
+        <div class="flex items-center gap-3">
+          <div
+            class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-reggie-red text-white shadow-brand"
+          >
+            <svg
+              width="26"
+              height="26"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M12 7v14" />
+              <path
+                d="M3 18V5a1 1 0 0 1 1-1h3a5 5 0 0 1 5 5 5 5 0 0 1 5-5h3a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-4a4 4 0 0 0-4 2 4 4 0 0 0-4-2H4a1 1 0 0 1-1-1Z"
+              />
+            </svg>
+          </div>
 
-      <textarea
-        id="report-reason"
-        maxlength="500"
-        rows="4"
-        cols="40"
-        placeholder="Explain why you are reporting this book..."
-        required></textarea>
+          <div>
+            <p class="font-heading text-xl font-bold text-reggie-black">
+              Reggie Books
+            </p>
+            <p class="text-xs text-reggie-muted">Illinois State University</p>
+          </div>
+        </div>
 
-      <br><br>
+        <span
+          class="hidden rounded-full bg-reggie-light-red px-4 py-2 text-xs font-semibold text-reggie-red sm:inline-flex"
+        >
+          Student Portal
+        </span>
+      </div>
+    </header>
 
-      <button type="button" id="report-button">
-        Report Book
-      </button>
+    <main class="mx-auto max-w-7xl px-6 py-10 lg:px-8 lg:py-12">
+      <a
+        href="/discover"
+        class="inline-flex items-center gap-2 text-sm font-semibold text-reggie-muted transition-colors hover:text-reggie-red"
+      >
+        <svg
+          width="18"
+          height="18"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M19 12H5" />
+          <path d="m12 19-7-7 7-7" />
+        </svg>
+        Back to books for sale
+      </a>
 
-      <p id="report-status"></p>
-    </div>
-    <p><a href="/discover">Back to books for sale</a></p>
-  </main>
-  <script>
-    async function loadBook() {
-      const status = document.getElementById('status');
-      const bookId = new URLSearchParams(window.location.search).get('bookId');
-      if (!bookId) {
-        status.textContent = 'No book selected.';
-        return;
-      }
-      try {
-        const response = await fetch(`/api/books/${encodeURIComponent(bookId)}`);
-        if (response.status === 401) {
-          window.location.assign('/student-login');
-          return;
-        }
-        if (response.status === 404) {
-          status.textContent = 'This book is not listed for sale.';
-          return;
-        }
-        if (!response.ok) throw new Error('Could not load book');
+      <div class="mt-8 mb-8">
+        <p class="text-xs font-bold uppercase tracking-[0.2em] text-reggie-red">
+          Marketplace
+        </p>
 
-        const b = await response.json();
-        const body = document.getElementById('details-body');
-        body.replaceChildren();
+        <h1 class="mt-3 text-3xl font-bold text-reggie-black sm:text-4xl">
+          Book Details
+        </h1>
 
-        const rows = [
-          ['Title', b.title],
-          ['Author', b.author],
-          ['ISBN', b.isbn],
-          ['Condition', b.condition],
-          ['Price', b.price == null ? '' : `$${Number(b.price).toFixed(2)}`],
-          ['Description', b.description || 'No description'],
-          ['Seller', b.sellerFirstName || 'Unknown']
-        ];
-        for (const [label, value] of rows) {
-          const row = document.createElement('tr');
-          const th = document.createElement('th');
-          th.textContent = label;
-          const td = document.createElement('td');
-          td.textContent = value ?? '';
-          row.appendChild(th);
-          row.appendChild(td);
-          body.appendChild(row);
-        }
+        <p class="mt-3 text-sm text-reggie-muted">
+          Explore the listing information before completing your purchase.
+        </p>
+      </div>
 
-        status.textContent = '';
-        document.getElementById('details').hidden = false;
-        document.getElementById('report-section').hidden = false;
-        document.getElementById('schedule-section').hidden = false;
-      } catch (error) {
-        status.textContent = 'Could not load book.';
-      }
-    }
+      <section
+        class="relative overflow-hidden rounded-3xl bg-reggie-black p-8 text-white shadow-card sm:p-10"
+      >
+        <div
+          class="pointer-events-none absolute inset-0 bg-linear-to-br from-reggie-red/30 via-transparent to-transparent"
+        ></div>
 
-    async function submitBookReport() {
-      const bookId = new URLSearchParams(window.location.search).get('bookId');
-      const reasonInput = document.getElementById('report-reason');
-      const reportStatus = document.getElementById('report-status');
-      const button = document.getElementById('report-button');
+        <div
+          class="pointer-events-none absolute -right-24 -top-32 h-96 w-96 rounded-full bg-reggie-red/25 blur-3xl"
+        ></div>
 
-      const reason = reasonInput.value.trim();
+        <div
+          class="relative flex flex-col items-start gap-6 sm:flex-row sm:items-center"
+        >
+          <div
+            class="flex h-24 w-24 shrink-0 items-center justify-center rounded-2xl border border-white/15 bg-white/10 text-white"
+          >
+            <svg
+              width="48"
+              height="48"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M12 7v14" />
+              <path
+                d="M3 18V5a1 1 0 0 1 1-1h3a5 5 0 0 1 5 5 5 5 0 0 1 5-5h3a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-4a4 4 0 0 0-4 2 4 4 0 0 0-4-2H4a1 1 0 0 1-1-1Z"
+              />
+            </svg>
+          </div>
 
-      if (!reason) {
-        reportStatus.textContent =
-          'Please enter a reason for reporting this book.';
-        return;
-      }
+          <div>
+            <span
+              class="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-medium text-white/80"
+            >
+              <span class="h-2 w-2 rounded-full bg-red-400"></span>
+              REDBIRD MARKETPLACE
+            </span>
 
-      button.disabled = true;
-      reportStatus.textContent = 'Submitting report...';
+            <h2 class="mt-4 text-3xl font-bold sm:text-4xl">
+              Your next chapter.
+            </h2>
 
-      try {
-        const response = await fetch(
-          `/api/books/${encodeURIComponent(bookId)}/report`,
-          {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({ reason: reason })
-          }
+            <p class="mt-3 max-w-xl text-sm leading-relaxed text-white/65">
+              Find the textbooks you need and connect with fellow students
+              through Reggie Books.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <p
+        id="status"
+        class="mt-8 rounded-2xl border border-reggie-border bg-white p-6 text-center text-sm font-medium text-reggie-muted shadow-card empty:hidden"
+      >
+        Loading book...
+      </p>
+
+      <div class="mt-8 grid grid-cols-1 items-start gap-8 lg:grid-cols-3">
+        <section
+          class="rounded-3xl border border-reggie-border bg-white p-6 shadow-card sm:p-8 lg:col-span-2"
+        >
+          <div
+            class="flex items-center gap-4 border-b border-reggie-border pb-6"
+          >
+            <div
+              class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-reggie-light-red text-reggie-red"
+            >
+              <svg
+                width="24"
+                height="24"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <rect x="4" y="3" width="16" height="18" rx="2" />
+                <path d="M8 8h8M8 12h8M8 16h5" />
+              </svg>
+            </div>
+
+            <div>
+              <h2 class="text-xl font-bold text-reggie-black">
+                Listing Information
+              </h2>
+
+              <p class="mt-1 text-sm text-reggie-muted">
+                Textbook and seller details.
+              </p>
+            </div>
+          </div>
+
+          <div class="mt-6 overflow-x-auto">
+            <table
+              id="details"
+              hidden
+              cellpadding="6"
+              class="w-full border-collapse text-left [&_tr]:border-b [&_tr]:border-reggie-border [&_tr:last-child]:border-b-0 [&_th]:w-28 [&_th]:py-5 [&_th]:pr-4 [&_th]:align-top [&_th]:text-sm [&_th]:font-semibold [&_th]:text-reggie-muted [&_td]:py-5 [&_td]:text-sm [&_td]:font-medium [&_td]:leading-relaxed [&_td]:text-reggie-black [&_td]:wrap-anywhere [&_tr:nth-child(5)_td]:text-2xl [&_tr:nth-child(5)_td]:font-bold [&_tr:nth-child(5)_td]:text-reggie-red"
+            >
+              <tbody id="details-body"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <div class="space-y-8">
+          <div
+            id="schedule-section"
+            hidden
+            class="rounded-3xl border border-reggie-border bg-white p-6 shadow-card sm:p-8"
+          >
+            <div
+              class="flex h-14 w-14 items-center justify-center rounded-2xl bg-reggie-light-red text-reggie-red"
+            >
+              <svg
+                width="28"
+                height="28"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <rect x="3" y="5" width="18" height="16" rx="2" />
+                <path d="M16 3v4M8 3v4M3 10h18" />
+                <path d="m9 15 2 2 4-4" />
+              </svg>
+            </div>
+
+            <h3 class="mt-6 text-xl font-bold text-reggie-black">
+              Purchase This Book
+            </h3>
+
+            <p class="mt-3 text-sm leading-relaxed text-reggie-muted">
+              Choose a meeting place and time, then pay to finish your purchase.
+            </p>
+
+            <div
+              class="mt-6 space-y-4 rounded-2xl border border-reggie-border bg-reggie-background p-4"
+            >
+              <div class="flex items-center gap-3">
+                <span
+                  class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-reggie-light-red text-xs font-bold text-reggie-red"
+                >
+                  01
+                </span>
+
+                <p class="text-sm font-medium text-reggie-black">
+                  Schedule a meeting
+                </p>
+              </div>
+
+              <div class="flex items-center gap-3">
+                <span
+                  class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-reggie-light-red text-xs font-bold text-reggie-red"
+                >
+                  02
+                </span>
+
+                <p class="text-sm font-medium text-reggie-black">
+                  Complete your payment
+                </p>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              id="schedule-button"
+              class="mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-reggie-red px-5 py-4 text-sm font-semibold text-white shadow-brand transition-all duration-300 hover:-translate-y-0.5 hover:bg-reggie-dark-red"
+            >
+              Schedule meeting
+
+              <svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M5 12h14" />
+                <path d="m12 5 7 7-7 7" />
+              </svg>
+            </button>
+          </div>
+
+          <div
+            id="report-section"
+            hidden
+            class="rounded-3xl border border-reggie-border bg-white p-6 shadow-card sm:p-8"
+          >
+            <div class="flex items-center gap-3">
+              <div
+                class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-red-50 text-reggie-error"
+              >
+                <svg
+                  width="24"
+                  height="24"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M4 22V4" />
+                  <path d="M4 4c5-4 9 4 16 0v12c-7 4-11-4-16 0" />
+                </svg>
+              </div>
+
+              <h3 class="text-lg font-bold text-reggie-black">
+                Report This Book
+              </h3>
+            </div>
+
+            <p class="mt-4 text-sm leading-relaxed text-reggie-muted">
+              If this book is invalid or violates listing requirements, you can
+              report it to an administrator.
+            </p>
+
+            <label
+              for="report-reason"
+              class="mt-6 mb-2 block text-sm font-semibold text-reggie-black"
+            >
+              Reason for reporting
+            </label>
+
+            <textarea
+              id="report-reason"
+              maxlength="500"
+              rows="4"
+              cols="40"
+              placeholder="Explain why you are reporting this book..."
+              required
+              class="w-full resize-y rounded-xl border border-reggie-border bg-reggie-background px-4 py-3.5 text-sm leading-relaxed text-reggie-black placeholder:text-reggie-muted transition-all duration-200 focus:border-reggie-red focus:outline-none focus:ring-4 focus:ring-reggie-red/10"
+            ></textarea>
+
+            <p class="mt-2 text-xs text-reggie-muted">
+              Maximum 500 characters.
+            </p>
+
+            <button
+              type="button"
+              id="report-button"
+              class="mt-5 w-full rounded-xl border border-red-200 bg-red-50 px-5 py-3.5 text-sm font-semibold text-reggie-error transition-all duration-200 hover:border-reggie-error hover:bg-red-100 disabled:opacity-50"
+            >
+              Report Book
+            </button>
+
+            <p
+              id="report-status"
+              class="mt-4 rounded-xl border border-reggie-border bg-reggie-background p-4 text-sm font-medium text-reggie-black empty:hidden"
+            ></p>
+          </div>
+        </div>
+      </div>
+
+      <footer
+        class="mt-12 flex flex-col items-center justify-between gap-4 border-t border-reggie-border py-8 sm:flex-row"
+      >
+        <div>
+          <p class="text-sm font-bold text-reggie-black">Reggie Books</p>
+          <p class="mt-1 text-xs text-reggie-muted">
+            Illinois State University
+          </p>
+        </div>
+
+        <p class="text-xs text-reggie-muted">Made for Redbirds.</p>
+      </footer>
+    </main>
+
+    <script>
+      async function loadBook() {
+        const status = document.getElementById("status");
+        const bookId = new URLSearchParams(window.location.search).get(
+          "bookId"
         );
+        if (!bookId) {
+          status.textContent = "No book selected.";
+          return;
+        }
+        try {
+          const response = await fetch(
+            `/api/books/${encodeURIComponent(bookId)}`
+          );
+          if (response.status === 401) {
+            window.location.assign("/student-login");
+            return;
+          }
+          if (response.status === 404) {
+            status.textContent = "This book is not listed for sale.";
+            return;
+          }
+          if (!response.ok) throw new Error("Could not load book");
 
-        if (response.status === 401) {
-          window.location.assign('/student-login');
+          const b = await response.json();
+          const body = document.getElementById("details-body");
+          body.replaceChildren();
+
+          const rows = [
+            ["Title", b.title],
+            ["Author", b.author],
+            ["ISBN", b.isbn],
+            ["Condition", b.condition],
+            ["Price", b.price == null ? "" : `$${Number(b.price).toFixed(2)}`],
+            ["Description", b.description || "No description"],
+            ["Seller", b.sellerFirstName || "Unknown"],
+          ];
+          for (const [label, value] of rows) {
+            const row = document.createElement("tr");
+            const th = document.createElement("th");
+            th.textContent = label;
+            const td = document.createElement("td");
+            td.textContent = value ?? "";
+            row.appendChild(th);
+            row.appendChild(td);
+            body.appendChild(row);
+          }
+
+          status.textContent = "";
+          document.getElementById("details").hidden = false;
+          document.getElementById("report-section").hidden = false;
+          document.getElementById("schedule-section").hidden = false;
+        } catch (error) {
+          status.textContent = "Could not load book.";
+        }
+      }
+
+      async function submitBookReport() {
+        const bookId = new URLSearchParams(window.location.search).get(
+          "bookId"
+        );
+        const reasonInput = document.getElementById("report-reason");
+        const reportStatus = document.getElementById("report-status");
+        const button = document.getElementById("report-button");
+
+        const reason = reasonInput.value.trim();
+
+        if (!reason) {
+          reportStatus.textContent =
+            "Please enter a reason for reporting this book.";
           return;
         }
 
-        const result = await response.json();
+        button.disabled = true;
+        reportStatus.textContent = "Submitting report...";
 
-        if (!response.ok) {
-          throw new Error(result.message || 'Could not submit report.');
+        try {
+          const response = await fetch(
+            `/api/books/${encodeURIComponent(bookId)}/report`,
+            {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+              },
+              body: JSON.stringify({ reason: reason }),
+            }
+          );
+
+          if (response.status === 401) {
+            window.location.assign("/student-login");
+            return;
+          }
+
+          const result = await response.json();
+
+          if (!response.ok) {
+            throw new Error(result.message || "Could not submit report.");
+          }
+
+          reportStatus.textContent = "Book successfully reported!";
+          reasonInput.value = "";
+        } catch (error) {
+          reportStatus.textContent =
+            error.message || "Could not submit report.";
+        } finally {
+          button.disabled = false;
         }
-
-        reportStatus.textContent = 'Book successfully reported!';
-        reasonInput.value = '';
-
-      } catch (error) {
-        reportStatus.textContent =
-          error.message || 'Could not submit report.';
-      } finally {
-        button.disabled = false;
       }
-    }
 
-    function goToScheduleMeeting() {
-      const bookId = new URLSearchParams(window.location.search).get('bookId');
-      window.location.assign(`/schedule-meeting?bookId=${encodeURIComponent(bookId)}`);
-    }
+      function goToScheduleMeeting() {
+        const bookId = new URLSearchParams(window.location.search).get(
+          "bookId"
+        );
+        window.location.assign(
+          `/schedule-meeting?bookId=${encodeURIComponent(bookId)}`
+        );
+      }
 
-    document.getElementById('report-button')
-      .addEventListener('click', submitBookReport);
-    document.getElementById('schedule-button')
-      .addEventListener('click', goToScheduleMeeting);
-    loadBook();
-  </script>
-</body>
+      document
+        .getElementById("report-button")
+        .addEventListener("click", submitBookReport);
+      document
+        .getElementById("schedule-button")
+        .addEventListener("click", goToScheduleMeeting);
+      loadBook();
+    </script>
+  </body>
 </html>

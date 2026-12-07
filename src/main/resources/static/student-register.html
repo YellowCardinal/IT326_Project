@@ -1,54 +1,360 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Student Registration</title>
-  <style>
-    main { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center; }
-  </style>
-</head>
-<body>
-  <main>
-    <h1>Student Registration</h1>
-    <form id="registration-form">
-      <p><label for="first-name">First name</label><br><input id="first-name" name="firstName" type="text" autocomplete="given-name" required></p>
-      <p><label for="last-name">Last name</label><br><input id="last-name" name="lastName" type="text" autocomplete="family-name" required></p>
-      <p><label for="email">School email</label><br><input id="email" name="email" type="email" autocomplete="email" required></p>
-      <p><label for="password">Password</label><br><input id="password" name="password" type="password" autocomplete="new-password" required></p>
-      <p><label for="confirm-password">Confirm password</label><br><input id="confirm-password" name="confirmPassword" type="password" autocomplete="new-password" required></p>
-      <button type="submit">Create account</button>
-    </form>
-    <p id="response" role="status" aria-live="polite"></p>
-    <p><a href="/student-login">Student Login</a></p>
-  </main>
-  <script>
-    const form = document.getElementById('registration-form');
-    const response = document.getElementById('response');
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="stylesheet" href="/css/output.css" />
+    <title>Student Registration</title>
+  </head>
+  <body>
+    <main class="min-h-screen grid lg:grid-cols-2">
+      <section
+        class="relative overflow-hidden bg-reggie-black text-white flex flex-col justify-between p-8 sm:p-12 lg:p-16"
+      >
+        <div
+          class="pointer-events-none absolute inset-0 bg-linear-to-br from-reggie-red/30 via-transparent to-transparent"
+        ></div>
 
-    form.addEventListener('submit', async (event) => {
-      event.preventDefault();
-      response.textContent = 'Creating account...';
+        <div
+          class="pointer-events-none absolute -top-32 -right-32 w-96 h-96 rounded-full bg-reggie-red/20 blur-3xl"
+        ></div>
 
-      try {
-        const registrationResponse = await fetch('/api/student/register', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            email: form.elements.email.value,
-            firstName: form.elements.firstName.value,
-            lastName: form.elements.lastName.value,
-            password: form.elements.password.value,
-            confirmPassword: form.elements.confirmPassword.value
-          })
-        });
-        const result = await registrationResponse.json();
-        response.textContent = result.message;
+        <div
+          class="pointer-events-none absolute bottom-0 left-0 w-72 h-72 rounded-full bg-reggie-red/10 blur-3xl"
+        ></div>
 
-      } catch (error) {
-        response.textContent = 'Could not contact the server. Try again.';
-      }
-    });
-  </script>
-</body>
+        <div class="relative flex items-center gap-4">
+          <div
+            class="w-12 h-12 rounded-xl bg-reggie-red flex items-center justify-center shadow-brand"
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="26"
+              height="26"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M12 7v14" />
+              <path
+                d="M3 18V5a1 1 0 0 1 1-1h3a5 5 0 0 1 5 5 5 5 0 0 1 5-5h3a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-4a4 4 0 0 0-4 2 4 4 0 0 0-4-2H4a1 1 0 0 1-1-1Z"
+              />
+            </svg>
+          </div>
+
+          <div>
+            <p class="font-heading font-bold text-xl">Reggie Books</p>
+            <p class="text-xs text-white/60">Illinois State University</p>
+          </div>
+        </div>
+
+        <div class="relative py-16 lg:py-24">
+          <span
+            class="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-2 text-xs font-medium tracking-wider text-white/80"
+          >
+            <span class="w-2 h-2 rounded-full bg-red-400"></span>
+            BUILT FOR REDBIRDS
+          </span>
+
+          <h2
+            class="mt-8 text-4xl sm:text-5xl xl:text-6xl 2xl:text-7xl font-heading font-bold tracking-tight leading-[1.1]"
+          >
+            New semester.
+            <br />
+            New opportunities.
+            <br />
+            <span class="text-red-400">Better together.</span>
+          </h2>
+
+          <p class="mt-8 max-w-lg text-lg leading-relaxed text-white/65">
+            Join your campus textbook marketplace and discover a smarter way to
+            buy, sell, and connect with fellow Redbirds.
+          </p>
+
+          <div class="mt-10 h-1 w-20 rounded-full bg-reggie-red"></div>
+
+          <div class="mt-12 space-y-4">
+            <div class="flex items-center gap-4">
+              <div
+                class="w-10 h-10 shrink-0 rounded-xl bg-white/10 flex items-center justify-center text-red-400"
+              >
+                <svg
+                  width="20"
+                  height="20"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="m5 12 4 4L19 6" />
+                </svg>
+              </div>
+              <p class="text-sm text-white/70">
+                Find textbooks for your upcoming classes
+              </p>
+            </div>
+
+            <div class="flex items-center gap-4">
+              <div
+                class="w-10 h-10 shrink-0 rounded-xl bg-white/10 flex items-center justify-center text-red-400"
+              >
+                <svg
+                  width="20"
+                  height="20"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="m5 12 4 4L19 6" />
+                </svg>
+              </div>
+              <p class="text-sm text-white/70">
+                Give your used textbooks a second life
+              </p>
+            </div>
+
+            <div class="flex items-center gap-4">
+              <div
+                class="w-10 h-10 shrink-0 rounded-xl bg-white/10 flex items-center justify-center text-red-400"
+              >
+                <svg
+                  width="20"
+                  height="20"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="m5 12 4 4L19 6" />
+                </svg>
+              </div>
+              <p class="text-sm text-white/70">
+                Become part of the Redbird marketplace
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="relative border-t border-white/10 pt-6">
+          <p class="text-sm text-white/50">
+            Built for the Illinois State University community.
+          </p>
+        </div>
+      </section>
+
+      <section
+        class="relative flex items-center justify-center bg-reggie-background px-6 py-12 sm:px-12"
+      >
+        <div class="w-full max-w-lg">
+          <div class="mb-8">
+            <span
+              class="text-xs font-bold uppercase tracking-[0.2em] text-reggie-red"
+            >
+              Join the Community
+            </span>
+
+            <h1
+              class="mt-4 text-4xl sm:text-5xl font-heading font-bold text-reggie-black"
+            >
+              Create your account.
+            </h1>
+
+            <p class="mt-4 text-reggie-muted leading-relaxed">
+              Your next chapter starts with Reggie Books.
+            </p>
+          </div>
+
+          <div
+            class="rounded-3xl border border-reggie-border bg-white p-6 sm:p-8 shadow-card"
+          >
+            <h2 class="text-xl font-bold text-reggie-black">
+              Student Registration
+            </h2>
+
+            <p class="mt-2 mb-6 text-sm text-reggie-muted">
+              Complete the information below to get started.
+            </p>
+
+            <form id="registration-form" class="space-y-5">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <p>
+                  <label
+                    for="first-name"
+                    class="block mb-2 text-sm font-semibold text-reggie-black"
+                  >
+                    First name
+                  </label>
+
+                  <input
+                    id="first-name"
+                    name="firstName"
+                    type="text"
+                    autocomplete="given-name"
+                    required
+                    placeholder="First name"
+                    class="w-full rounded-xl border border-reggie-border bg-reggie-background px-4 py-3.5 text-sm text-reggie-black placeholder:text-reggie-muted transition-all duration-200 focus:border-reggie-red focus:outline-none focus:ring-4 focus:ring-reggie-red/10"
+                  />
+                </p>
+
+                <p>
+                  <label
+                    for="last-name"
+                    class="block mb-2 text-sm font-semibold text-reggie-black"
+                  >
+                    Last name
+                  </label>
+
+                  <input
+                    id="last-name"
+                    name="lastName"
+                    type="text"
+                    autocomplete="family-name"
+                    required
+                    placeholder="Last name"
+                    class="w-full rounded-xl border border-reggie-border bg-reggie-background px-4 py-3.5 text-sm text-reggie-black placeholder:text-reggie-muted transition-all duration-200 focus:border-reggie-red focus:outline-none focus:ring-4 focus:ring-reggie-red/10"
+                  />
+                </p>
+              </div>
+
+              <p>
+                <label
+                  for="email"
+                  class="block mb-2 text-sm font-semibold text-reggie-black"
+                >
+                  School email
+                </label>
+
+                <input
+                  id="email"
+                  name="email"
+                  type="email"
+                  autocomplete="email"
+                  required
+                  placeholder="yourname@ilstu.edu"
+                  class="w-full rounded-xl border border-reggie-border bg-reggie-background px-4 py-3.5 text-sm text-reggie-black placeholder:text-reggie-muted transition-all duration-200 focus:border-reggie-red focus:outline-none focus:ring-4 focus:ring-reggie-red/10"
+                />
+              </p>
+
+              <p>
+                <label
+                  for="password"
+                  class="block mb-2 text-sm font-semibold text-reggie-black"
+                >
+                  Password
+                </label>
+
+                <input
+                  id="password"
+                  name="password"
+                  type="password"
+                  autocomplete="new-password"
+                  required
+                  placeholder="Create a password"
+                  class="w-full rounded-xl border border-reggie-border bg-reggie-background px-4 py-3.5 text-sm text-reggie-black placeholder:text-reggie-muted transition-all duration-200 focus:border-reggie-red focus:outline-none focus:ring-4 focus:ring-reggie-red/10"
+                />
+              </p>
+
+              <p>
+                <label
+                  for="confirm-password"
+                  class="block mb-2 text-sm font-semibold text-reggie-black"
+                >
+                  Confirm password
+                </label>
+
+                <input
+                  id="confirm-password"
+                  name="confirmPassword"
+                  type="password"
+                  autocomplete="new-password"
+                  required
+                  placeholder="Confirm your password"
+                  class="w-full rounded-xl border border-reggie-border bg-reggie-background px-4 py-3.5 text-sm text-reggie-black placeholder:text-reggie-muted transition-all duration-200 focus:border-reggie-red focus:outline-none focus:ring-4 focus:ring-reggie-red/10"
+                />
+              </p>
+
+              <button
+                type="submit"
+                class="w-full rounded-xl bg-reggie-red px-6 py-4 font-semibold text-white shadow-brand transition-all duration-300 hover:bg-reggie-dark-red hover:-translate-y-0.5 active:translate-y-0"
+              >
+                Create account
+              </button>
+            </form>
+
+            <p
+              id="response"
+              role="status"
+              aria-live="polite"
+              class="mt-4 text-center text-sm font-medium text-reggie-black"
+            ></p>
+
+            <div class="my-6 flex items-center gap-4">
+              <div class="h-px flex-1 bg-reggie-border"></div>
+              <span class="text-xs text-reggie-muted">OR</span>
+              <div class="h-px flex-1 bg-reggie-border"></div>
+            </div>
+
+            <p class="text-center text-sm text-reggie-muted">
+              Already have an account?
+            </p>
+
+            <p class="mt-4">
+              <a
+                href="/student-login"
+                class="block w-full rounded-xl border border-reggie-border bg-white px-6 py-3.5 text-center text-sm font-semibold text-reggie-black transition-all duration-300 hover:border-reggie-red hover:bg-reggie-light-red hover:text-reggie-red"
+              >
+                Student Login
+              </a>
+            </p>
+          </div>
+
+          <p class="mt-8 text-center text-xs text-reggie-muted">
+            Made for Redbirds.
+          </p>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      const form = document.getElementById("registration-form");
+      const response = document.getElementById("response");
+
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        response.textContent = "Creating account...";
+
+        try {
+          const registrationResponse = await fetch("/api/student/register", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              email: form.elements.email.value,
+              firstName: form.elements.firstName.value,
+              lastName: form.elements.lastName.value,
+              password: form.elements.password.value,
+              confirmPassword: form.elements.confirmPassword.value,
+            }),
+          });
+          const result = await registrationResponse.json();
+          response.textContent = result.message;
+        } catch (error) {
+          response.textContent = "Could not contact the server. Try again.";
+        }
+      });
+    </script>
+  </body>
 </html>

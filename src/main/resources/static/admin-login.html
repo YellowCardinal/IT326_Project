@@ -1,51 +1,470 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Admin Login</title>
-  <style>
-    main { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center; }
-  </style>
-</head>
-<body>
-  <main>
-    <h1>Admin Login</h1>
-    <form id="login-form">
-      <p><label for="username">Email</label><br><input id="username" name="username" type="email" autocomplete="username" required></p>
-      <p><label for="password">Password</label><br><input id="password" name="password" type="password" autocomplete="current-password" required></p>
-      <button type="submit">Login</button>
-    </form>
-    <p id="response" role="status" aria-live="polite"></p>
-    <p><a href="/student-login">Student Login</a></p>
-  </main>
-  <script>
-    const form = document.getElementById('login-form');
-    const response = document.getElementById('response');
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="stylesheet" href="/css/output.css" />
+    <title>Admin Login</title>
+  </head>
 
-    form.addEventListener('submit', async (event) => {
-      event.preventDefault();
-      response.textContent = 'Checking login...';
+  <body class="min-h-screen bg-reggie-background">
+    <main class="grid min-h-screen lg:grid-cols-2">
+      <section
+        class="relative hidden overflow-hidden bg-reggie-black p-12 text-white lg:flex lg:flex-col lg:justify-between xl:p-16"
+      >
+        <div
+          class="pointer-events-none absolute inset-0 bg-linear-to-br from-reggie-red/30 via-transparent to-transparent"
+        ></div>
 
-      try {
-        const loginResponse = await fetch('/api/admin/login', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            username: form.elements.username.value,
-            password: form.elements.password.value
-          })
-        });
-        const result = await loginResponse.json();
-        response.textContent = result.message;
+        <div
+          class="pointer-events-none absolute -right-32 -top-32 h-96 w-96 rounded-full bg-reggie-red/25 blur-3xl"
+        ></div>
 
-        if (loginResponse.ok) {
-          setTimeout(() => window.location.assign('/admin-home'), 500);
+        <div
+          class="pointer-events-none absolute -bottom-40 -left-32 h-96 w-96 rounded-full bg-reggie-red/15 blur-3xl"
+        ></div>
+
+        <div class="relative flex items-center gap-4">
+          <div
+            class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-reggie-red text-white shadow-brand"
+          >
+            <svg
+              width="26"
+              height="26"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M12 7v14" />
+              <path
+                d="M3 18V5a1 1 0 0 1 1-1h3a5 5 0 0 1 5 5 5 5 0 0 1 5-5h3a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-4a4 4 0 0 0-4 2 4 4 0 0 0-4-2H4a1 1 0 0 1-1-1Z"
+              />
+            </svg>
+          </div>
+
+          <div>
+            <p class="font-heading text-xl font-bold">Reggie Books</p>
+
+            <p class="mt-1 text-xs text-white/50">Illinois State University</p>
+          </div>
+        </div>
+
+        <div class="relative max-w-xl">
+          <span
+            class="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-2 text-xs font-semibold tracking-wider text-white/80"
+          >
+            <span class="h-2 w-2 rounded-full bg-red-400"></span>
+            ADMINISTRATION PORTAL
+          </span>
+
+          <h1 class="mt-8 text-5xl font-bold leading-tight xl:text-6xl">
+            A better marketplace.
+            <span class="text-red-400">Managed responsibly.</span>
+          </h1>
+
+          <p class="mt-6 max-w-lg text-base leading-relaxed text-white/65">
+            Manage student accounts, review reported textbooks, and resolve
+            transaction disputes within the Reggie Books marketplace.
+          </p>
+
+          <div class="mt-10 space-y-5">
+            <div class="flex items-center gap-4">
+              <div
+                class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/5 text-red-400"
+              >
+                <svg
+                  width="22"
+                  height="22"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <circle cx="12" cy="8" r="4" />
+                  <path d="M4 21v-2a8 8 0 0 1 16 0v2" />
+                </svg>
+              </div>
+
+              <div>
+                <h3 class="text-sm font-semibold text-white">
+                  Student Account Management
+                </h3>
+
+                <p class="mt-1 text-xs text-white/50">
+                  Manage student access to the marketplace.
+                </p>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-4">
+              <div
+                class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/5 text-red-400"
+              >
+                <svg
+                  width="22"
+                  height="22"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M4 22V3" />
+                  <path d="M4 4h15l-3 5 3 5H4" />
+                </svg>
+              </div>
+
+              <div>
+                <h3 class="text-sm font-semibold text-white">
+                  Marketplace Moderation
+                </h3>
+
+                <p class="mt-1 text-xs text-white/50">
+                  Review and manage reported book listings.
+                </p>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-4">
+              <div
+                class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/5 text-red-400"
+              >
+                <svg
+                  width="22"
+                  height="22"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z" />
+                  <path d="m9 12 2 2 4-4" />
+                </svg>
+              </div>
+
+              <div>
+                <h3 class="text-sm font-semibold text-white">
+                  Dispute Resolution
+                </h3>
+
+                <p class="mt-1 text-xs text-white/50">
+                  Review issues involving student transactions.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div
+          class="relative flex items-center justify-between border-t border-white/10 pt-6"
+        >
+          <p class="text-xs text-white/40">
+            Reggie Books · Illinois State University
+          </p>
+
+          <span class="inline-flex items-center gap-2 text-xs text-white/50">
+            <svg
+              width="15"
+              height="15"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <rect x="5" y="10" width="14" height="11" rx="2" />
+              <path d="M8 10V7a4 4 0 0 1 8 0v3" />
+            </svg>
+
+            Administrator Access
+          </span>
+        </div>
+      </section>
+
+      <section
+        class="flex min-h-screen flex-col items-center justify-center px-6 py-12 sm:px-12"
+      >
+        <div class="mb-8 flex items-center gap-3 lg:hidden">
+          <div
+            class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-reggie-red text-white shadow-brand"
+          >
+            <svg
+              width="26"
+              height="26"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M12 7v14" />
+              <path
+                d="M3 18V5a1 1 0 0 1 1-1h3a5 5 0 0 1 5 5 5 5 0 0 1 5-5h3a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-4a4 4 0 0 0-4 2 4 4 0 0 0-4-2H4a1 1 0 0 1-1-1Z"
+              />
+            </svg>
+          </div>
+
+          <div>
+            <p class="font-heading text-xl font-bold text-reggie-black">
+              Reggie Books
+            </p>
+
+            <p class="text-xs text-reggie-muted">Illinois State University</p>
+          </div>
+        </div>
+
+        <div class="w-full max-w-md">
+          <div
+            class="rounded-3xl border border-reggie-border bg-white p-8 shadow-card sm:p-10"
+          >
+            <div
+              class="flex h-16 w-16 items-center justify-center rounded-2xl bg-reggie-black text-white"
+            >
+              <svg
+                width="30"
+                height="30"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.7"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z" />
+                <rect x="9" y="10" width="6" height="5" rx="1" />
+                <path d="M10 10V8a2 2 0 0 1 4 0v2" />
+              </svg>
+            </div>
+
+            <span
+              class="mt-6 inline-flex items-center gap-2 rounded-full bg-reggie-light-red px-3 py-1.5 text-xs font-semibold text-reggie-red"
+            >
+              <span class="h-2 w-2 rounded-full bg-reggie-red"></span>
+              Restricted Access
+            </span>
+
+            <h2 class="mt-4 text-3xl font-bold text-reggie-black">
+              Admin Login
+            </h2>
+
+            <p class="mt-3 text-sm leading-relaxed text-reggie-muted">
+              Sign in with your administrator credentials to access the Reggie
+              Books administration portal.
+            </p>
+
+            <form id="login-form" class="mt-8 space-y-6">
+              <div>
+                <label
+                  for="username"
+                  class="mb-2 block text-sm font-semibold text-reggie-black"
+                >
+                  Email
+                </label>
+
+                <div class="relative">
+                  <svg
+                    class="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-reggie-muted"
+                    width="20"
+                    height="20"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <rect x="3" y="5" width="18" height="14" rx="2" />
+                    <path d="m3 7 9 6 9-6" />
+                  </svg>
+
+                  <input
+                    id="username"
+                    name="username"
+                    type="email"
+                    autocomplete="username"
+                    required
+                    placeholder="Enter your administrator email"
+                    class="w-full rounded-xl border border-reggie-border bg-reggie-background py-4 pl-12 pr-4 text-sm text-reggie-black placeholder:text-reggie-muted transition-all duration-200 focus:border-reggie-red focus:outline-none focus:ring-4 focus:ring-reggie-red/10"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label
+                  for="password"
+                  class="mb-2 block text-sm font-semibold text-reggie-black"
+                >
+                  Password
+                </label>
+
+                <div class="relative">
+                  <svg
+                    class="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-reggie-muted"
+                    width="20"
+                    height="20"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <rect x="5" y="10" width="14" height="11" rx="2" />
+                    <path d="M8 10V7a4 4 0 0 1 8 0v3" />
+                    <path d="M12 14v3" />
+                  </svg>
+
+                  <input
+                    id="password"
+                    name="password"
+                    type="password"
+                    autocomplete="current-password"
+                    required
+                    placeholder="Enter your password"
+                    class="w-full rounded-xl border border-reggie-border bg-reggie-background py-4 pl-12 pr-4 text-sm text-reggie-black placeholder:text-reggie-muted transition-all duration-200 focus:border-reggie-red focus:outline-none focus:ring-4 focus:ring-reggie-red/10"
+                  />
+                </div>
+              </div>
+
+              <button
+                type="submit"
+                class="flex w-full items-center justify-center gap-3 rounded-xl bg-reggie-red px-6 py-4 text-sm font-semibold text-white shadow-brand transition-all duration-300 hover:-translate-y-0.5 hover:bg-reggie-dark-red"
+              >
+                Login
+
+                <svg
+                  width="20"
+                  height="20"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M5 12h14" />
+                  <path d="m12 5 7 7-7 7" />
+                </svg>
+              </button>
+            </form>
+
+            <p
+              id="response"
+              role="status"
+              aria-live="polite"
+              class="mt-5 rounded-xl border border-reggie-border bg-reggie-background p-4 text-center text-sm font-medium text-reggie-black empty:hidden"
+            ></p>
+
+            <div class="mt-8 flex items-center gap-4">
+              <div class="h-px flex-1 bg-reggie-border"></div>
+
+              <span class="text-xs font-medium text-reggie-muted">
+                STUDENT ACCESS
+              </span>
+
+              <div class="h-px flex-1 bg-reggie-border"></div>
+            </div>
+
+            <a
+              href="/student-login"
+              class="mt-6 flex w-full items-center justify-center gap-2 rounded-xl border border-reggie-border bg-white px-6 py-4 text-sm font-semibold text-reggie-black transition-all duration-200 hover:border-reggie-red hover:bg-reggie-light-red hover:text-reggie-red"
+            >
+              <svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M19 12H5" />
+                <path d="m12 19-7-7 7-7" />
+              </svg>
+
+              Student Login
+            </a>
+          </div>
+
+          <div class="mt-6 flex items-start justify-center gap-2 px-4">
+            <svg
+              class="mt-0.5 shrink-0 text-reggie-muted"
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <rect x="5" y="10" width="14" height="11" rx="2" />
+              <path d="M8 10V7a4 4 0 0 1 8 0v3" />
+            </svg>
+
+            <p class="text-center text-xs leading-relaxed text-reggie-muted">
+              This portal is intended for authorized Reggie Books administrators
+              only.
+            </p>
+          </div>
+
+          <p class="mt-8 text-center text-xs text-reggie-muted">
+            Reggie Books · Made for Redbirds.
+          </p>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      const form = document.getElementById("login-form");
+      const response = document.getElementById("response");
+
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        response.textContent = "Checking login...";
+
+        try {
+          const loginResponse = await fetch("/api/admin/login", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              username: form.elements.username.value,
+              password: form.elements.password.value,
+            }),
+          });
+          const result = await loginResponse.json();
+          response.textContent = result.message;
+
+          if (loginResponse.ok) {
+            setTimeout(() => window.location.assign("/admin-home"), 500);
+          }
+        } catch (error) {
+          response.textContent = "Could not contact the server. Try again.";
         }
-      } catch (error) {
-        response.textContent = 'Could not contact the server. Try again.';
-      }
-    });
-  </script>
-</body>
+      });
+    </script>
+  </body>
 </html>
