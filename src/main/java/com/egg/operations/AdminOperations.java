@@ -143,6 +143,7 @@ public class AdminOperations {
             return false;
         }
         if (transaction == null) return false;
+        dispute.setStatus("RESOLVED");
         disputeRepository.save(dispute);
         return transactionRepository.updateTransactionStatus(transactionId, transactionStatus);
     }

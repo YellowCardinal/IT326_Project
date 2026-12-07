@@ -46,6 +46,17 @@ public class HomeController {
         return ResponseEntity.ok(new ClassPathResource("static/student-home.html"));
     }
 
+    @GetMapping(value = "/my-listings", produces = MediaType.TEXT_HTML_VALUE)
+    @ResponseBody
+    public ResponseEntity<Resource> myListings() {
+        return ResponseEntity.ok(new ClassPathResource("static/my-listings.html"));
+    }
+
+    @GetMapping("/my-listings.html")
+    public String redirectMyListingsHtml() {
+        return "redirect:/my-listings";
+    }
+
     @GetMapping(value = "/schedule-meeting", produces = MediaType.TEXT_HTML_VALUE)
     @ResponseBody
     public ResponseEntity<Resource> scheduleMeeting() {
@@ -90,6 +101,17 @@ public class HomeController {
     @ResponseBody 
     public ResponseEntity<Resource> viewTransaction() {
         return ResponseEntity.ok(new ClassPathResource("static/view-transaction.html"));
+    }
+
+    @GetMapping(value = "/student-dispute", produces = MediaType.TEXT_HTML_VALUE)
+    @ResponseBody
+    public ResponseEntity<Resource> studentDispute() {
+        return ResponseEntity.ok(new ClassPathResource("static/student-dispute.html"));
+    }
+
+    @GetMapping("/student-dispute.html")
+    public String redirectStudentDisputeHtml() {
+        return "redirect:/student-dispute";
     }
 
     @GetMapping("/view-transaction.html")

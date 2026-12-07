@@ -375,6 +375,15 @@ public class TransactionService {
         // Prevent duplicate refunds.
         if (Boolean.TRUE.equals(transaction.getRefunded())) return false;
 
+        // Refunds are unavailable once the scheduled pickup time has arrived.
+        Optional<Meeting> scheduledMeeting = transactionRepository
+                .findMeetingByTransactionId(transactionId);
+        if (scheduledMeeting.isEmpty()
+                || scheduledMeeting.get().getDateTime() == null
+                || !LocalDateTime.now().isBefore(scheduledMeeting.get().getDateTime())) {
+            return false;
+        }
+
         // Process the simulated refund.
         boolean refundSuccessful =
                 transactionRepository.refundPendingTransaction(
@@ -383,7 +392,7 @@ public class TransactionService {
         if (!refundSuccessful) return false;
 
         // The pickup meeting no longer applies.
-        cancelMeetingFor(transactionId);
+        scheduledMeeting.ifPresent(meeting -> meetingService.cancelMeeting(meeting.getMeetingId()));
 
         // Put the original book listing back on the marketplace.
         return bookRepository.markAsAvailable(transaction.getBookId());
