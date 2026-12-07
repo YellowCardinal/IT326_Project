@@ -82,13 +82,22 @@
             t.meetingStatus === 'Cancelled';
 
           const refundButton = makeRefundButton(t.transactionId);
-          refundButton.disabled = t.transactionStatus !== 'Pending';
-
           const disputeButton = makeDisputeButton(t.transactionId);
-          disputeButton.disabled =
-            t.transactionStatus === 'Disputed' ||
-            t.transactionStatus === 'Refunded' ||
-            t.transactionStatus === 'Cancelled';
+          const meetingTimeMs = t.meetingTime ? Date.parse(t.meetingTime) : NaN;
+          const hasMeetingTime = Number.isFinite(meetingTimeMs);
+          const disputeClosed = ['Disputed', 'Refunded', 'Cancelled', 'Resolved']
+            .includes(t.transactionStatus);
+
+          const updateMeetingActionAvailability = () => {
+            const beforeMeeting = hasMeetingTime && Date.now() < meetingTimeMs;
+            refundButton.disabled = t.transactionStatus !== 'Pending'
+              || !hasMeetingTime || !beforeMeeting;
+            disputeButton.disabled = !hasMeetingTime || beforeMeeting || disputeClosed;
+          };
+          updateMeetingActionAvailability();
+          if (hasMeetingTime && meetingTimeMs > Date.now()) {
+            updateAtMeetingTime(meetingTimeMs, updateMeetingActionAvailability);
+          }
 
           actionsCell.appendChild(confirmButton);
           actionsCell.appendChild(document.createElement('br'));
@@ -116,12 +125,27 @@
       }
     }
 
+    function updateAtMeetingTime(meetingTimeMs, callback) {
+      const delay = meetingTimeMs - Date.now() + 1;
+      if (delay <= 0) {
+        callback();
+        return;
+      }
+      window.setTimeout(
+        () => updateAtMeetingTime(meetingTimeMs, callback),
+        Math.min(delay, 2147483647)
+      );
+    }
+
     function makeConfirmButton(transactionId) {
       const button = document.createElement('button');
       button.type = 'button';
       button.textContent = 'Confirm pickup';
       button.addEventListener('click', async () => {
-        if (!window.confirm('Confirm that you picked up this book?')) return;
+        if (!window.confirm(
+          'Confirm that you picked up this book? ' +
+          '(You will not be able to open a dispute or request a refund.)'
+        )) return;
         button.disabled = true;
         try {
           const response = await fetch(

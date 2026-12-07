@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Open a Dispute</title>
+  <style>
+    main { text-align: center; margin: 40px auto; }
+    label { display: block; margin-bottom: 4px; }
+    textarea { width: min(420px, calc(100vw - 48px)); }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Open a Dispute</h1>
+    <p id="status">Checking transaction...</p>
+    <p id="transaction-info"></p>
+    <form id="dispute-form" hidden>
+      <p>
+        <label for="reason">Reason</label>
+        <input id="reason" name="reason" type="text" maxlength="200" required>
+      </p>
+      <p>
+        <label for="description">Description</label>
+        <textarea id="description" name="description" rows="5" maxlength="2000" required></textarea>
+      </p>
+      <button id="submit-button" type="submit">Submit dispute</button>
+    </form>
+    <p><a href="/view-transaction">Back to transactions</a></p>
+  </main>
+  <script>
+    const transactionId = new URLSearchParams(window.location.search).get('transactionId');
+    const statusMessage = document.getElementById('status');
+    const disputeForm = document.getElementById('dispute-form');
+
+    async function loadTransaction() {
+      if (!transactionId) {
+        statusMessage.textContent = 'No transaction was selected.';
+        return;
+      }
+
+      try {
+        const response = await fetch(
+          `/api/transactions/${encodeURIComponent(transactionId)}/meeting`);
+        if (response.status === 401) {
+          window.location.assign('/student-login');
+          return;
+        }
+        if (!response.ok) {
+          statusMessage.textContent = 'This transaction could not be found for your account.';
+          return;
+        }
+
+        const transaction = await response.json();
+        const meetingTime = transaction.meetingTime
+          ? new Date(transaction.meetingTime) : null;
+        document.getElementById('transaction-info').textContent =
+          `Book: ${transaction.bookTitle || 'Unknown book'}; ` +
+          `meeting: ${meetingTime ? meetingTime.toLocaleString() : 'not scheduled'}`;
+
+        if (!meetingTime || Number.isNaN(meetingTime.getTime())) {
+          statusMessage.textContent = 'A dispute requires a scheduled meeting time.';
+          return;
+        }
+        if (Date.now() < meetingTime.getTime()) {
+          statusMessage.textContent =
+            `You can submit a dispute after the meeting time (${meetingTime.toLocaleString()}).`;
+          return;
+        }
+        if (!['Pending', 'Completed'].includes(transaction.transactionStatus)) {
+          statusMessage.textContent = 'This transaction can no longer be disputed.';
+          return;
+        }
+
+        statusMessage.textContent = 'Describe the issue with this transaction.';
+        disputeForm.hidden = false;
+      } catch (error) {
+        statusMessage.textContent = 'Could not check this transaction.';
+      }
+    }
+
+    disputeForm.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const submitButton = document.getElementById('submit-button');
+      submitButton.disabled = true;
+      statusMessage.textContent = 'Submitting dispute...';
+
+      try {
+        const response = await fetch('/api/disputes', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            transactionId,
+            reason: document.getElementById('reason').value,
+            description: document.getElementById('description').value
+          })
+        });
+        if (response.status === 401) {
+          window.location.assign('/student-login');
+          return;
+        }
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.message || 'Could not submit the dispute.');
+
+        statusMessage.textContent = result.message;
+        disputeForm.hidden = true;
+      } catch (error) {
+        statusMessage.textContent = error.message || 'Could not submit the dispute.';
+        submitButton.disabled = false;
+      }
+    });
+
+    loadTransaction();
+  </script>
+</body>
+</html>

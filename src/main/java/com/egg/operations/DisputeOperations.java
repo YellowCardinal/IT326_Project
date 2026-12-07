@@ -1,23 +1,44 @@
 package com.egg.operations;
 
 import com.egg.model.Dispute;
+import com.egg.model.Meeting;
+import com.egg.model.Student;
+import com.egg.model.Transaction;
 import com.egg.repository.DisputeRepository;
+import com.egg.repository.StudentRepository;
 import com.egg.repository.TransactionRepository;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
+import java.util.Optional;
 
 @Component
 public class DisputeOperations {
 
     private final DisputeRepository disputeRepository;
+    private final StudentRepository studentRepository;
     private final TransactionRepository transactionRepository;
     private String disputeStatus = "OPEN";
 
     public DisputeOperations(
-            DisputeRepository disputeRepository, TransactionRepository transactionRepository) {
+            DisputeRepository disputeRepository,
+            StudentRepository studentRepository,
+            TransactionRepository transactionRepository) {
         this.disputeRepository = disputeRepository;
+        this.studentRepository = studentRepository;
         this.transactionRepository = transactionRepository;
+    }
+
+    public Optional<Student> findStudentByEmail(String email) {
+        return studentRepository.findByEmail(email);
+    }
+
+    public Optional<Transaction> findTransactionById(String transactionId) {
+        return transactionRepository.findById(transactionId);
+    }
+
+    public Optional<Meeting> findMeetingByTransactionId(String transactionId) {
+        return transactionRepository.findMeetingByTransactionId(transactionId);
     }
 
     public Boolean createDispute(Dispute dispute) {
@@ -25,8 +46,15 @@ public class DisputeOperations {
                 || dispute.getTransactionId() == null
                 || dispute.getTransactionId().trim().isEmpty()
                 || dispute.getReason() == null || dispute.getReason().trim().isEmpty()
-                || dispute.getDescription() == null || dispute.getDescription().trim().isEmpty()
-                || transactionRepository.findById(dispute.getTransactionId()).isEmpty()) {
+                || dispute.getDescription() == null || dispute.getDescription().trim().isEmpty()) {
+            return false;
+        }
+
+        Transaction transaction = transactionRepository
+                .findById(dispute.getTransactionId()).orElse(null);
+        if (transaction == null
+                || !("Pending".equalsIgnoreCase(transaction.getTransactionStatus())
+                        || "Completed".equalsIgnoreCase(transaction.getTransactionStatus()))) {
             return false;
         }
 
@@ -36,11 +64,20 @@ public class DisputeOperations {
         dispute.setResolution("");
 
         Dispute saved = disputeRepository.save(dispute);
-        if (saved != null) {
-            this.disputeStatus = saved.getStatus();
-            return true;
+        if (saved == null) {
+            return false;
         }
-        return false;
+
+        if (!transactionRepository.updateTransactionStatus(
+                dispute.getTransactionId(), "Disputed")) {
+            if (saved.getDisputeId() != null) {
+                disputeRepository.deleteById(saved.getDisputeId());
+            }
+            return false;
+        }
+
+        this.disputeStatus = saved.getStatus();
+        return true;
     }
 
     public Boolean updateStatus(String input) {
