@@ -1,116 +1,660 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Open a Dispute</title>
-  <style>
-    main { text-align: center; margin: 40px auto; }
-    label { display: block; margin-bottom: 4px; }
-    textarea { width: min(420px, calc(100vw - 48px)); }
-  </style>
-</head>
-<body>
-  <main>
-    <h1>Open a Dispute</h1>
-    <p id="status">Checking transaction...</p>
-    <p id="transaction-info"></p>
-    <form id="dispute-form" hidden>
-      <p>
-        <label for="reason">Reason</label>
-        <input id="reason" name="reason" type="text" maxlength="200" required>
-      </p>
-      <p>
-        <label for="description">Description</label>
-        <textarea id="description" name="description" rows="5" maxlength="2000" required></textarea>
-      </p>
-      <button id="submit-button" type="submit">Submit dispute</button>
-    </form>
-    <p><a href="/view-transaction">Back to transactions</a></p>
-  </main>
-  <script>
-    const transactionId = new URLSearchParams(window.location.search).get('transactionId');
-    const statusMessage = document.getElementById('status');
-    const disputeForm = document.getElementById('dispute-form');
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="stylesheet" href="/css/output.css" />
+    <title>Open a Dispute</title>
+  </head>
 
-    async function loadTransaction() {
-      if (!transactionId) {
-        statusMessage.textContent = 'No transaction was selected.';
-        return;
-      }
+  <body class="min-h-screen bg-reggie-background">
+    <header class="border-b border-reggie-border bg-white">
+      <div
+        class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-6 py-5 lg:px-8"
+      >
+        <div class="flex items-center gap-3">
+          <div
+            class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-reggie-red text-white shadow-brand"
+          >
+            <svg
+              width="26"
+              height="26"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M12 7v14" />
+              <path
+                d="M3 18V5a1 1 0 0 1 1-1h3a5 5 0 0 1 5 5 5 5 0 0 1 5-5h3a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-4a4 4 0 0 0-4 2 4 4 0 0 0-4-2H4a1 1 0 0 1-1-1Z"
+              />
+            </svg>
+          </div>
 
-      try {
-        const response = await fetch(
-          `/api/transactions/${encodeURIComponent(transactionId)}/meeting`);
-        if (response.status === 401) {
-          window.location.assign('/student-login');
+          <div>
+            <p class="font-heading text-xl font-bold text-reggie-black">
+              Reggie Books
+            </p>
+            <p class="text-xs text-reggie-muted">Illinois State University</p>
+          </div>
+        </div>
+
+        <span
+          class="hidden rounded-full bg-reggie-light-red px-4 py-2 text-xs font-semibold text-reggie-red sm:inline-flex"
+        >
+          Student Portal
+        </span>
+      </div>
+    </header>
+
+    <main class="mx-auto max-w-7xl px-6 py-10 lg:px-8 lg:py-12">
+      <a
+        href="/view-transaction"
+        class="inline-flex items-center gap-2 text-sm font-semibold text-reggie-muted transition-colors hover:text-reggie-red"
+      >
+        <svg
+          width="18"
+          height="18"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M19 12H5" />
+          <path d="m12 19-7-7 7-7" />
+        </svg>
+        Back to transactions
+      </a>
+
+      <div class="mt-8 mb-8">
+        <p class="text-xs font-bold uppercase tracking-[0.2em] text-reggie-red">
+          Transaction Support
+        </p>
+
+        <h1 class="mt-3 text-3xl font-bold text-reggie-black sm:text-4xl">
+          Open a Dispute
+        </h1>
+
+        <p class="mt-3 text-sm text-reggie-muted">
+          Report an issue with your textbook transaction.
+        </p>
+      </div>
+
+      <section
+        class="relative overflow-hidden rounded-3xl bg-reggie-black p-8 text-white shadow-card sm:p-10"
+      >
+        <div
+          class="pointer-events-none absolute inset-0 bg-linear-to-br from-reggie-red/30 via-transparent to-transparent"
+        ></div>
+
+        <div
+          class="pointer-events-none absolute -right-24 -top-32 h-96 w-96 rounded-full bg-reggie-red/25 blur-3xl"
+        ></div>
+
+        <div
+          class="relative flex flex-col items-start gap-6 sm:flex-row sm:items-center"
+        >
+          <div
+            class="flex h-24 w-24 shrink-0 items-center justify-center rounded-2xl border border-white/15 bg-white/10 text-white"
+          >
+            <svg
+              width="44"
+              height="44"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z" />
+              <path d="M12 8v5M12 16h.01" />
+            </svg>
+          </div>
+
+          <div>
+            <span
+              class="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-medium text-white/80"
+            >
+              <span class="h-2 w-2 rounded-full bg-red-400"></span>
+              MARKETPLACE SUPPORT
+            </span>
+
+            <h2 class="mt-4 text-3xl font-bold sm:text-4xl">
+              Your concerns
+              <span class="text-red-400">matter.</span>
+            </h2>
+
+            <p class="mt-3 max-w-xl text-sm leading-relaxed text-white/65">
+              Help maintain a responsible campus marketplace by reporting issues
+              with your textbook transactions.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <div class="mt-8 grid grid-cols-1 items-start gap-8 lg:grid-cols-3">
+        <div class="space-y-6 lg:col-span-2">
+          <section
+            class="rounded-3xl border border-reggie-border bg-white p-6 shadow-card sm:p-8"
+          >
+            <div
+              class="flex items-center gap-4 border-b border-reggie-border pb-6"
+            >
+              <div
+                class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-reggie-light-red text-reggie-red"
+              >
+                <svg
+                  width="24"
+                  height="24"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <rect x="4" y="3" width="16" height="18" rx="2" />
+                  <path d="M8 8h8M8 12h8M8 16h5" />
+                </svg>
+              </div>
+
+              <div>
+                <h2 class="text-xl font-bold text-reggie-black">
+                  Dispute Details
+                </h2>
+
+                <p class="mt-1 text-sm text-reggie-muted">
+                  Provide information about the issue you experienced.
+                </p>
+              </div>
+            </div>
+
+            <p
+              id="status"
+              role="status"
+              class="mt-6 rounded-xl border border-reggie-border bg-reggie-background p-4 text-sm font-medium leading-relaxed text-reggie-black empty:hidden"
+            >
+              Checking transaction...
+            </p>
+
+            <form id="dispute-form" hidden class="mt-8 space-y-8">
+              <div>
+                <div class="mb-5 flex items-center gap-3">
+                  <span
+                    class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-reggie-light-red text-sm font-bold text-reggie-red"
+                  >
+                    01
+                  </span>
+
+                  <div>
+                    <h3 class="font-bold text-reggie-black">
+                      Reason for Dispute
+                    </h3>
+
+                    <p class="mt-1 text-xs text-reggie-muted">
+                      Briefly summarize the problem.
+                    </p>
+                  </div>
+                </div>
+
+                <label
+                  for="reason"
+                  class="mb-2 block text-sm font-semibold text-reggie-black"
+                >
+                  Reason
+                  <span class="text-reggie-red">*</span>
+                </label>
+
+                <input
+                  id="reason"
+                  name="reason"
+                  type="text"
+                  maxlength="200"
+                  required
+                  placeholder="Enter a brief reason for your dispute"
+                  class="w-full rounded-xl border border-reggie-border bg-reggie-background px-4 py-4 text-sm text-reggie-black placeholder:text-reggie-muted transition-all duration-200 focus:border-reggie-red focus:outline-none focus:ring-4 focus:ring-reggie-red/10"
+                />
+
+                <p class="mt-2 text-right text-xs text-reggie-muted">
+                  Maximum 200 characters
+                </p>
+              </div>
+
+              <div class="border-t border-reggie-border pt-8">
+                <div class="mb-5 flex items-center gap-3">
+                  <span
+                    class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-reggie-light-red text-sm font-bold text-reggie-red"
+                  >
+                    02
+                  </span>
+
+                  <div>
+                    <h3 class="font-bold text-reggie-black">
+                      Describe What Happened
+                    </h3>
+
+                    <p class="mt-1 text-xs text-reggie-muted">
+                      Include relevant details about the transaction.
+                    </p>
+                  </div>
+                </div>
+
+                <label
+                  for="description"
+                  class="mb-2 block text-sm font-semibold text-reggie-black"
+                >
+                  Description
+                  <span class="text-reggie-red">*</span>
+                </label>
+
+                <textarea
+                  id="description"
+                  name="description"
+                  rows="5"
+                  maxlength="2000"
+                  required
+                  placeholder="Describe the issue, what happened during the transaction, and any relevant details..."
+                  class="min-h-40 w-full resize-y rounded-xl border border-reggie-border bg-reggie-background px-4 py-4 text-sm leading-relaxed text-reggie-black placeholder:text-reggie-muted transition-all duration-200 focus:border-reggie-red focus:outline-none focus:ring-4 focus:ring-reggie-red/10"
+                ></textarea>
+
+                <p class="mt-2 text-right text-xs text-reggie-muted">
+                  Maximum 2,000 characters
+                </p>
+              </div>
+
+              <div class="rounded-2xl border border-amber-200 bg-amber-50 p-5">
+                <div class="flex items-start gap-3">
+                  <svg
+                    class="shrink-0 text-reggie-warning"
+                    width="22"
+                    height="22"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <circle cx="12" cy="12" r="10" />
+                    <path d="M12 11v5M12 8h.01" />
+                  </svg>
+
+                  <div>
+                    <h3 class="text-sm font-bold text-reggie-warning">
+                      Before You Submit
+                    </h3>
+
+                    <p class="mt-2 text-xs leading-relaxed text-reggie-muted">
+                      Make sure your information is accurate and relevant to the
+                      selected transaction. Avoid including passwords or
+                      sensitive personal information.
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <div
+                class="flex flex-col gap-4 border-t border-reggie-border pt-6 sm:flex-row sm:items-center sm:justify-between"
+              >
+                <p class="text-xs text-reggie-muted">
+                  <span class="font-bold text-reggie-red">*</span>
+                  Indicates a required field.
+                </p>
+
+                <button
+                  id="submit-button"
+                  type="submit"
+                  class="inline-flex items-center justify-center gap-3 rounded-xl bg-reggie-red px-6 py-4 text-sm font-semibold text-white shadow-brand transition-all duration-300 hover:-translate-y-0.5 hover:bg-reggie-dark-red disabled:translate-y-0 disabled:opacity-50"
+                >
+                  <svg
+                    width="20"
+                    height="20"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="m22 2-7 20-4-9-9-4 20-7Z" />
+                    <path d="M22 2 11 13" />
+                  </svg>
+
+                  Submit dispute
+                </button>
+              </div>
+            </form>
+          </section>
+        </div>
+
+        <aside class="space-y-6 lg:sticky lg:top-6">
+          <section
+            class="rounded-3xl border border-reggie-border bg-white p-6 shadow-card sm:p-8"
+          >
+            <div
+              class="flex items-center gap-3 border-b border-reggie-border pb-6"
+            >
+              <div
+                class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-reggie-light-red text-reggie-red"
+              >
+                <svg
+                  width="24"
+                  height="24"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <rect x="2" y="5" width="20" height="14" rx="2" />
+                  <path d="M2 10h20M6 15h4" />
+                </svg>
+              </div>
+
+              <div>
+                <h2 class="text-lg font-bold text-reggie-black">
+                  Transaction Summary
+                </h2>
+
+                <p class="mt-1 text-xs text-reggie-muted">
+                  Selected transaction
+                </p>
+              </div>
+            </div>
+
+            <p
+              id="transaction-info"
+              class="mt-6 rounded-2xl border border-reggie-border bg-reggie-background p-5 text-sm font-medium leading-relaxed wrap-anywhere text-reggie-black empty:hidden"
+            ></p>
+
+            <p class="mt-4 text-xs leading-relaxed text-reggie-muted">
+              Your dispute will be associated with the selected transaction.
+            </p>
+          </section>
+
+          <section
+            class="rounded-3xl border border-reggie-border bg-white p-6 shadow-card"
+          >
+            <div class="flex items-center gap-3">
+              <div
+                class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-reggie-info"
+              >
+                <svg
+                  width="24"
+                  height="24"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <circle cx="12" cy="12" r="10" />
+                  <path d="M12 11v5M12 8h.01" />
+                </svg>
+              </div>
+
+              <h2 class="text-lg font-bold text-reggie-black">
+                Helpful Guidelines
+              </h2>
+            </div>
+
+            <div class="mt-6 space-y-5">
+              <div class="flex items-start gap-3">
+                <span
+                  class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-green-50 text-reggie-success"
+                >
+                  <svg
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="m5 12 4 4L19 6" />
+                  </svg>
+                </span>
+
+                <div>
+                  <h3 class="text-sm font-semibold text-reggie-black">
+                    Be specific
+                  </h3>
+
+                  <p class="mt-1 text-xs leading-relaxed text-reggie-muted">
+                    Clearly explain the issue with your transaction.
+                  </p>
+                </div>
+              </div>
+
+              <div class="flex items-start gap-3">
+                <span
+                  class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-green-50 text-reggie-success"
+                >
+                  <svg
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="m5 12 4 4L19 6" />
+                  </svg>
+                </span>
+
+                <div>
+                  <h3 class="text-sm font-semibold text-reggie-black">
+                    Include relevant details
+                  </h3>
+
+                  <p class="mt-1 text-xs leading-relaxed text-reggie-muted">
+                    Describe what happened and when the issue occurred.
+                  </p>
+                </div>
+              </div>
+
+              <div class="flex items-start gap-3">
+                <span
+                  class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-green-50 text-reggie-success"
+                >
+                  <svg
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="m5 12 4 4L19 6" />
+                  </svg>
+                </span>
+
+                <div>
+                  <h3 class="text-sm font-semibold text-reggie-black">
+                    Remain respectful
+                  </h3>
+
+                  <p class="mt-1 text-xs leading-relaxed text-reggie-muted">
+                    Focus on the transaction and provide factual information.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section
+            class="rounded-2xl border border-reggie-red/15 bg-reggie-light-red p-6"
+          >
+            <div class="flex items-start gap-3">
+              <div
+                class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-reggie-red"
+              >
+                <svg
+                  width="22"
+                  height="22"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <circle cx="12" cy="12" r="10" />
+                  <path d="M12 6v6l4 2" />
+                </svg>
+              </div>
+
+              <div>
+                <h3 class="text-sm font-bold text-reggie-red">
+                  Dispute Eligibility
+                </h3>
+
+                <p class="mt-2 text-xs leading-relaxed text-reggie-muted">
+                  Disputes can only be submitted after the scheduled meeting
+                  time and when the transaction is eligible.
+                </p>
+              </div>
+            </div>
+          </section>
+        </aside>
+      </div>
+
+      <footer
+        class="mt-12 flex flex-col items-center justify-between gap-4 border-t border-reggie-border py-8 sm:flex-row"
+      >
+        <div>
+          <p class="text-sm font-bold text-reggie-black">Reggie Books</p>
+
+          <p class="mt-1 text-xs text-reggie-muted">
+            Illinois State University
+          </p>
+        </div>
+
+        <p class="text-xs text-reggie-muted">Made for Redbirds.</p>
+      </footer>
+    </main>
+
+    <script>
+      const transactionId = new URLSearchParams(window.location.search).get(
+        "transactionId"
+      );
+      const statusMessage = document.getElementById("status");
+      const disputeForm = document.getElementById("dispute-form");
+
+      async function loadTransaction() {
+        if (!transactionId) {
+          statusMessage.textContent = "No transaction was selected.";
           return;
         }
-        if (!response.ok) {
-          statusMessage.textContent = 'This transaction could not be found for your account.';
-          return;
-        }
 
-        const transaction = await response.json();
-        const meetingTime = transaction.meetingTime
-          ? new Date(transaction.meetingTime) : null;
-        document.getElementById('transaction-info').textContent =
-          `Book: ${transaction.bookTitle || 'Unknown book'}; ` +
-          `meeting: ${meetingTime ? meetingTime.toLocaleString() : 'not scheduled'}`;
+        try {
+          const response = await fetch(
+            `/api/transactions/${encodeURIComponent(transactionId)}/meeting`
+          );
+          if (response.status === 401) {
+            window.location.assign("/student-login");
+            return;
+          }
+          if (!response.ok) {
+            statusMessage.textContent =
+              "This transaction could not be found for your account.";
+            return;
+          }
 
-        if (!meetingTime || Number.isNaN(meetingTime.getTime())) {
-          statusMessage.textContent = 'A dispute requires a scheduled meeting time.';
-          return;
-        }
-        if (Date.now() < meetingTime.getTime()) {
+          const transaction = await response.json();
+          const meetingTime = transaction.meetingTime
+            ? new Date(transaction.meetingTime)
+            : null;
+          document.getElementById("transaction-info").textContent =
+            `Book: ${transaction.bookTitle || "Unknown book"}; ` +
+            `meeting: ${
+              meetingTime ? meetingTime.toLocaleString() : "not scheduled"
+            }`;
+
+          if (!meetingTime || Number.isNaN(meetingTime.getTime())) {
+            statusMessage.textContent =
+              "A dispute requires a scheduled meeting time.";
+            return;
+          }
+          if (Date.now() < meetingTime.getTime()) {
+            statusMessage.textContent = `You can submit a dispute after the meeting time (${meetingTime.toLocaleString()}).`;
+            return;
+          }
+          if (
+            !["Pending", "Completed"].includes(transaction.transactionStatus)
+          ) {
+            statusMessage.textContent =
+              "This transaction can no longer be disputed.";
+            return;
+          }
+
           statusMessage.textContent =
-            `You can submit a dispute after the meeting time (${meetingTime.toLocaleString()}).`;
-          return;
+            "Describe the issue with this transaction.";
+          disputeForm.hidden = false;
+        } catch (error) {
+          statusMessage.textContent = "Could not check this transaction.";
         }
-        if (!['Pending', 'Completed'].includes(transaction.transactionStatus)) {
-          statusMessage.textContent = 'This transaction can no longer be disputed.';
-          return;
-        }
-
-        statusMessage.textContent = 'Describe the issue with this transaction.';
-        disputeForm.hidden = false;
-      } catch (error) {
-        statusMessage.textContent = 'Could not check this transaction.';
       }
-    }
 
-    disputeForm.addEventListener('submit', async (event) => {
-      event.preventDefault();
-      const submitButton = document.getElementById('submit-button');
-      submitButton.disabled = true;
-      statusMessage.textContent = 'Submitting dispute...';
+      disputeForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const submitButton = document.getElementById("submit-button");
+        submitButton.disabled = true;
+        statusMessage.textContent = "Submitting dispute...";
 
-      try {
-        const response = await fetch('/api/disputes', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            transactionId,
-            reason: document.getElementById('reason').value,
-            description: document.getElementById('description').value
-          })
-        });
-        if (response.status === 401) {
-          window.location.assign('/student-login');
-          return;
+        try {
+          const response = await fetch("/api/disputes", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              transactionId,
+              reason: document.getElementById("reason").value,
+              description: document.getElementById("description").value,
+            }),
+          });
+          if (response.status === 401) {
+            window.location.assign("/student-login");
+            return;
+          }
+          const result = await response.json();
+          if (!response.ok)
+            throw new Error(result.message || "Could not submit the dispute.");
+
+          statusMessage.textContent = result.message;
+          disputeForm.hidden = true;
+        } catch (error) {
+          statusMessage.textContent =
+            error.message || "Could not submit the dispute.";
+          submitButton.disabled = false;
         }
-        const result = await response.json();
-        if (!response.ok) throw new Error(result.message || 'Could not submit the dispute.');
+      });
 
-        statusMessage.textContent = result.message;
-        disputeForm.hidden = true;
-      } catch (error) {
-        statusMessage.textContent = error.message || 'Could not submit the dispute.';
-        submitButton.disabled = false;
-      }
-    });
-
-    loadTransaction();
-  </script>
-</body>
+      loadTransaction();
+    </script>
+  </body>
 </html>

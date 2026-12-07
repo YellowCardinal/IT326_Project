@@ -1,122 +1,669 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Reported Books</title>
-  <style>
-    main { margin: 24px auto; text-align: center; }
-    .table-scroll { max-width: calc(100vw - 32px); overflow-x: auto; margin: 0 auto; }
-    table { margin: 0 auto; }
-  </style>
-</head>
-<body>
-  <main>
-    <h1>Reported Books</h1>
-    <p id="status">Loading reports...</p>
-    <div class="table-scroll">
-    <table id="reports-table" hidden border="1" cellpadding="6">
-      <thead>
-        <tr>
-          <th>Report ID</th>
-          <th>Book ID</th>
-          <th>Title</th>
-          <th>ISBN</th>
-          <th>Author</th>
-          <th>Price</th>
-          <th>Condition</th>
-          <th>Reason</th>
-          <th>Seller email</th>
-          <th>Actions</th>
-        </tr>
-      </thead>
-      <tbody id="reports-body"></tbody>
-    </table>
-    </div>
-    <p><a href="/admin-home">Back to admin home</a></p>
-  </main>
-  <script>
-    async function loadReports() {
-      const status = document.getElementById('status');
-      try {
-        const response = await fetch('/api/admin/reported-books');
-        if (response.status === 401) {
-          window.location.assign('/admin-login');
-          return;
-        }
-        if (!response.ok) throw new Error('Could not load reports');
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="stylesheet" href="/css/output.css" />
+    <title>Reported Books</title>
+  </head>
 
-        const reports = await response.json();
-        const body = document.getElementById('reports-body');
-        if (reports.length === 0) {
-          status.textContent = 'There are no reported books.';
-          return;
-        }
+  <body class="min-h-screen bg-reggie-background">
+    <header class="border-b border-white/10 bg-reggie-black text-white">
+      <div
+        class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-6 py-5 lg:px-8"
+      >
+        <div class="flex items-center gap-3">
+          <div
+            class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-reggie-red text-white shadow-brand"
+          >
+            <svg
+              width="26"
+              height="26"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M12 7v14" />
+              <path
+                d="M3 18V5a1 1 0 0 1 1-1h3a5 5 0 0 1 5 5 5 5 0 0 1 5-5h3a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-4a4 4 0 0 0-4 2 4 4 0 0 0-4-2H4a1 1 0 0 1-1-1Z"
+              />
+            </svg>
+          </div>
 
-        for (const report of reports) {
-          const row = document.createElement('tr');
-          for (const value of [
-            report.reportId, report.bookId, report.title, report.isbn,
-            report.author, report.price, report.condition, report.reason, report.sellerEmail
-          ]) {
-            const cell = document.createElement('td');
-            cell.textContent = value ?? '';
-            row.appendChild(cell);
-          }
+          <div>
+            <p class="font-heading text-xl font-bold text-white">
+              Reggie Books
+            </p>
 
-          const actionsCell = document.createElement('td');
-          actionsCell.appendChild(makeActionButton('Delete book',
-            '/api/admin/reported-books/delete-book', { bookId: report.bookId }));
-          actionsCell.appendChild(document.createElement('br'));
-          actionsCell.appendChild(makeActionButton('Remove from list',
-            '/api/admin/reported-books/remove-report', { reportId: report.reportId }));
-          actionsCell.appendChild(document.createElement('br'));
-          const removeStudentButton = makeActionButton('Remove student and book',
-            '/api/admin/reported-books/remove-student', {
-              sellerEmail: report.sellerEmail,
-              bookId: report.bookId
-            });
-          removeStudentButton.disabled = !report.sellerEmail;
-          actionsCell.appendChild(removeStudentButton);
-          row.appendChild(actionsCell);
-          body.appendChild(row);
-        }
-        status.textContent = '';
-        document.getElementById('reports-table').hidden = false;
-      } catch (error) {
-        status.textContent = 'Could not load the reported books.';
-      }
-    }
+            <p class="text-xs text-white/50">Administration Portal</p>
+          </div>
+        </div>
 
-    function makeActionButton(label, endpoint, requestBody) {
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.textContent = label;
-      button.addEventListener('click', async () => {
-        if (!window.confirm(`${label}?`)) return;
-        button.disabled = true;
+        <span
+          class="hidden items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-2 text-xs font-semibold text-white/80 sm:inline-flex"
+        >
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z" />
+            <path d="m9 12 2 2 4-4" />
+          </svg>
+
+          Administrator
+        </span>
+      </div>
+    </header>
+
+    <main class="mx-auto max-w-7xl px-6 py-10 lg:px-8 lg:py-12">
+      <a
+        href="/admin-home"
+        class="inline-flex items-center gap-2 text-sm font-semibold text-reggie-muted transition-colors hover:text-reggie-red"
+      >
+        <svg
+          width="18"
+          height="18"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M19 12H5" />
+          <path d="m12 19-7-7 7-7" />
+        </svg>
+
+        Back to admin home
+      </a>
+
+      <div class="mt-8 mb-8">
+        <p class="text-xs font-bold uppercase tracking-[0.2em] text-reggie-red">
+          Marketplace Moderation
+        </p>
+
+        <h1 class="mt-3 text-3xl font-bold text-reggie-black sm:text-4xl">
+          Reported Books
+        </h1>
+
+        <p class="mt-3 text-sm text-reggie-muted">
+          Review reported textbook listings and manage marketplace moderation
+          actions.
+        </p>
+      </div>
+
+      <section
+        class="relative overflow-hidden rounded-3xl bg-reggie-black p-8 text-white shadow-card sm:p-10"
+      >
+        <div
+          class="pointer-events-none absolute inset-0 bg-linear-to-br from-reggie-red/30 via-transparent to-transparent"
+        ></div>
+
+        <div
+          class="pointer-events-none absolute -right-24 -top-32 h-96 w-96 rounded-full bg-reggie-red/25 blur-3xl"
+        ></div>
+
+        <div
+          class="relative flex flex-col items-start gap-6 sm:flex-row sm:items-center"
+        >
+          <div
+            class="flex h-24 w-24 shrink-0 items-center justify-center rounded-2xl border border-white/15 bg-white/10 text-white"
+          >
+            <svg
+              width="44"
+              height="44"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M4 22V3" />
+              <path d="M4 4h15l-3 5 3 5H4" />
+            </svg>
+          </div>
+
+          <div>
+            <span
+              class="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-medium text-white/80"
+            >
+              <span class="h-2 w-2 rounded-full bg-red-400"></span>
+              MARKETPLACE MODERATION CENTER
+            </span>
+
+            <h2 class="mt-4 text-3xl font-bold sm:text-4xl">
+              A trusted marketplace.
+              <span class="text-red-400">For every Redbird.</span>
+            </h2>
+
+            <p class="mt-3 max-w-xl text-sm leading-relaxed text-white/65">
+              Review reported listings, address inappropriate marketplace
+              activity, and help maintain a responsible textbook marketplace.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section class="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-3">
+        <div
+          class="rounded-2xl border border-reggie-border bg-white p-6 shadow-card"
+        >
+          <div
+            class="flex h-12 w-12 items-center justify-center rounded-xl bg-amber-50 text-reggie-warning"
+          >
+            <svg
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="12" cy="12" r="10" />
+              <path d="M12 8v5M12 16h.01" />
+            </svg>
+          </div>
+
+          <h3 class="mt-4 font-bold text-reggie-black">Review Reports</h3>
+
+          <p class="mt-2 text-xs leading-relaxed text-reggie-muted">
+            Examine reported textbook information and the reason provided by the
+            reporting student.
+          </p>
+        </div>
+
+        <div
+          class="rounded-2xl border border-reggie-border bg-white p-6 shadow-card"
+        >
+          <div
+            class="flex h-12 w-12 items-center justify-center rounded-xl bg-blue-50 text-reggie-info"
+          >
+            <svg
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <rect x="4" y="3" width="16" height="18" rx="2" />
+              <path d="M8 8h8M8 12h8M8 16h5" />
+            </svg>
+          </div>
+
+          <h3 class="mt-4 font-bold text-reggie-black">Manage Listings</h3>
+
+          <p class="mt-2 text-xs leading-relaxed text-reggie-muted">
+            Review the available moderation actions and determine how to address
+            reported listings.
+          </p>
+        </div>
+
+        <div
+          class="rounded-2xl border border-reggie-border bg-white p-6 shadow-card"
+        >
+          <div
+            class="flex h-12 w-12 items-center justify-center rounded-xl bg-reggie-light-red text-reggie-red"
+          >
+            <svg
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z" />
+              <path d="m9 12 2 2 4-4" />
+            </svg>
+          </div>
+
+          <h3 class="mt-4 font-bold text-reggie-black">
+            Responsible Moderation
+          </h3>
+
+          <p class="mt-2 text-xs leading-relaxed text-reggie-muted">
+            Take appropriate administrative action while considering the impact
+            on students.
+          </p>
+        </div>
+      </section>
+
+      <section
+        class="mt-8 overflow-hidden rounded-3xl border border-reggie-border bg-white shadow-card"
+      >
+        <div
+          class="flex flex-wrap items-center justify-between gap-4 border-b border-reggie-border p-6 sm:p-8"
+        >
+          <div class="flex items-center gap-4">
+            <div
+              class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-reggie-light-red text-reggie-red"
+            >
+              <svg
+                width="24"
+                height="24"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M4 22V3" />
+                <path d="M4 4h15l-3 5 3 5H4" />
+              </svg>
+            </div>
+
+            <div>
+              <h2 class="text-xl font-bold text-reggie-black">Report List</h2>
+
+              <p class="mt-1 text-sm text-reggie-muted">
+                Textbook listings submitted for administrative review.
+              </p>
+            </div>
+          </div>
+
+          <span
+            class="inline-flex items-center gap-2 rounded-full bg-amber-50 px-4 py-2 text-xs font-semibold text-reggie-warning"
+          >
+            <span class="h-2 w-2 rounded-full bg-amber-500"></span>
+
+            Moderation Queue
+          </span>
+        </div>
+
+        <p
+          id="status"
+          role="status"
+          class="m-6 rounded-2xl border border-dashed border-reggie-border bg-reggie-background px-6 py-10 text-center text-sm font-medium leading-relaxed text-reggie-muted empty:hidden sm:m-8"
+        >
+          Loading reports...
+        </p>
+
+        <div class="table-scroll w-full overflow-x-auto">
+          <table
+            id="reports-table"
+            hidden
+            class="w-full min-w-[1600px] border-collapse text-left"
+          >
+            <thead class="border-b border-reggie-border bg-slate-50">
+              <tr
+                class="[&_th]:whitespace-nowrap [&_th]:px-4 [&_th]:py-5 [&_th]:text-xs [&_th]:font-bold [&_th]:uppercase [&_th]:tracking-wide [&_th]:text-reggie-muted [&_th:first-child]:pl-6 [&_th:last-child]:pr-6"
+              >
+                <th>Report ID</th>
+                <th>Book ID</th>
+                <th>Title</th>
+                <th>ISBN</th>
+                <th>Author</th>
+                <th>Price</th>
+                <th>Condition</th>
+                <th>Reason</th>
+                <th>Seller email</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+
+            <tbody
+              id="reports-body"
+              class="[&_tr]:border-b [&_tr]:border-reggie-border [&_tr:last-child]:border-b-0 [&_tr]:transition-colors [&_tr:hover]:bg-slate-50 [&_td]:px-4 [&_td]:py-6 [&_td]:align-top [&_td]:text-sm [&_td]:leading-relaxed [&_td]:text-reggie-muted [&_td:first-child]:min-w-36 [&_td:first-child]:pl-6 [&_td:first-child]:font-semibold [&_td:first-child]:text-reggie-black [&_td:nth-child(2)]:min-w-36 [&_td:nth-child(3)]:min-w-48 [&_td:nth-child(3)]:font-bold [&_td:nth-child(3)]:wrap-anywhere [&_td:nth-child(3)]:text-reggie-black [&_td:nth-child(4)]:min-w-36 [&_td:nth-child(5)]:min-w-40 [&_td:nth-child(5)]:wrap-anywhere [&_td:nth-child(6)]:whitespace-nowrap [&_td:nth-child(6)]:font-bold [&_td:nth-child(6)]:text-reggie-red [&_td:nth-child(7)]:whitespace-nowrap [&_td:nth-child(7)]:font-semibold [&_td:nth-child(8)]:min-w-56 [&_td:nth-child(8)]:wrap-anywhere [&_td:nth-child(8)]:font-medium [&_td:nth-child(8)]:text-reggie-black [&_td:nth-child(9)]:min-w-44 [&_td:nth-child(9)]:wrap-anywhere [&_td:last-child]:min-w-56 [&_td:last-child]:pr-6 [&_button]:mb-2 [&_button]:w-full [&_button]:rounded-xl [&_button]:border [&_button]:px-4 [&_button]:py-3 [&_button]:text-xs [&_button]:font-semibold [&_button]:transition-all [&_button]:duration-200 [&_button:first-of-type]:border-red-200 [&_button:first-of-type]:bg-red-50 [&_button:first-of-type]:text-reggie-error [&_button:first-of-type:not(:disabled):hover]:border-red-300 [&_button:first-of-type:not(:disabled):hover]:bg-red-100 [&_button:nth-of-type(2)]:border-reggie-border [&_button:nth-of-type(2)]:bg-white [&_button:nth-of-type(2)]:text-reggie-black [&_button:nth-of-type(2):not(:disabled):hover]:border-green-200 [&_button:nth-of-type(2):not(:disabled):hover]:bg-green-50 [&_button:nth-of-type(2):not(:disabled):hover]:text-reggie-success [&_button:nth-of-type(3)]:border-reggie-error [&_button:nth-of-type(3)]:bg-reggie-error [&_button:nth-of-type(3)]:text-white [&_button:nth-of-type(3):not(:disabled):hover]:border-red-700 [&_button:nth-of-type(3):not(:disabled):hover]:bg-red-700 [&_button:disabled]:opacity-50 [&_br]:hidden"
+            ></tbody>
+          </table>
+        </div>
+
+        <div
+          class="flex items-start gap-3 border-t border-reggie-border bg-slate-50 px-6 py-5"
+        >
+          <svg
+            class="shrink-0 text-reggie-muted"
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <circle cx="12" cy="12" r="10" />
+            <path d="M12 11v5M12 8h.01" />
+          </svg>
+
+          <p class="text-xs leading-relaxed text-reggie-muted">
+            When reports are available, scroll horizontally to review all
+            listing details and administrative actions.
+          </p>
+        </div>
+      </section>
+
+      <section
+        class="mt-8 rounded-3xl border border-reggie-border bg-white p-6 shadow-card sm:p-8"
+      >
+        <div class="flex items-start gap-4">
+          <div
+            class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-reggie-light-red text-reggie-red"
+          >
+            <svg
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="12" cy="12" r="10" />
+              <path d="M12 11v5M12 8h.01" />
+            </svg>
+          </div>
+
+          <div>
+            <h2 class="text-lg font-bold text-reggie-black">
+              Understanding Moderation Actions
+            </h2>
+
+            <p class="mt-2 text-sm leading-relaxed text-reggie-muted">
+              Each moderation action serves a different purpose. Review the
+              available information before making a decision.
+            </p>
+          </div>
+        </div>
+
+        <div class="mt-6 grid grid-cols-1 gap-5 lg:grid-cols-3">
+          <div class="rounded-2xl border border-red-200 bg-red-50 p-6">
+            <div
+              class="flex h-11 w-11 items-center justify-center rounded-xl bg-white text-reggie-error"
+            >
+              <svg
+                width="24"
+                height="24"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M3 6h18M8 6V4h8v2M5 6l1 14h12l1-14M10 10v6M14 10v6" />
+              </svg>
+            </div>
+
+            <span
+              class="mt-4 inline-flex rounded-full border border-red-200 bg-white px-3 py-1 text-xs font-semibold text-reggie-error"
+            >
+              Listing Removal
+            </span>
+
+            <h3 class="mt-3 text-base font-bold text-reggie-error">
+              Delete book
+            </h3>
+
+            <p class="mt-3 text-sm leading-relaxed text-reggie-muted">
+              Use this action when a reported textbook listing should be removed
+              from the marketplace.
+            </p>
+          </div>
+
+          <div
+            class="rounded-2xl border border-reggie-border bg-reggie-background p-6"
+          >
+            <div
+              class="flex h-11 w-11 items-center justify-center rounded-xl bg-white text-reggie-success"
+            >
+              <svg
+                width="24"
+                height="24"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <circle cx="12" cy="12" r="10" />
+                <path d="m8 12 3 3 5-6" />
+              </svg>
+            </div>
+
+            <span
+              class="mt-4 inline-flex rounded-full border border-reggie-border bg-white px-3 py-1 text-xs font-semibold text-reggie-muted"
+            >
+              Report Management
+            </span>
+
+            <h3 class="mt-3 text-base font-bold text-reggie-black">
+              Remove from list
+            </h3>
+
+            <p class="mt-3 text-sm leading-relaxed text-reggie-muted">
+              Use this action when the report should be removed from the
+              administrative report list without requesting deletion of the
+              book.
+            </p>
+          </div>
+
+          <div class="rounded-2xl border border-red-200 bg-red-50 p-6">
+            <div
+              class="flex h-11 w-11 items-center justify-center rounded-xl bg-reggie-error text-white"
+            >
+              <svg
+                width="24"
+                height="24"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <circle cx="9" cy="7" r="4" />
+                <path d="M2 21v-2a7 7 0 0 1 14 0v2" />
+                <path d="m17 8 5 5m0-5-5 5" />
+              </svg>
+            </div>
+
+            <span
+              class="mt-4 inline-flex rounded-full bg-reggie-error px-3 py-1 text-xs font-semibold text-white"
+            >
+              High Impact
+            </span>
+
+            <h3 class="mt-3 text-base font-bold text-reggie-error">
+              Remove student and book
+            </h3>
+
+            <p class="mt-3 text-sm leading-relaxed text-reggie-muted">
+              Use this action when administrative removal of both the student
+              account and the reported book is appropriate.
+            </p>
+          </div>
+        </div>
+
+        <div class="mt-6 rounded-2xl border border-amber-200 bg-amber-50 p-5">
+          <div class="flex items-start gap-3">
+            <svg
+              class="shrink-0 text-reggie-warning"
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path
+                d="M10.3 3.9 2.2 18a2 2 0 0 0 1.7 3h16.2a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"
+              />
+              <path d="M12 9v4M12 17h.01" />
+            </svg>
+
+            <div>
+              <h3 class="text-sm font-bold text-reggie-warning">
+                Review Before Taking Action
+              </h3>
+
+              <p class="mt-2 text-xs leading-relaxed text-reggie-muted">
+                All moderation actions require confirmation. Verify the reported
+                book, seller information, and report reason before proceeding.
+                Account and listing removal can have significant consequences
+                for students.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <footer
+        class="mt-12 flex flex-col items-center justify-between gap-4 border-t border-reggie-border py-8 sm:flex-row"
+      >
+        <div>
+          <p class="text-sm font-bold text-reggie-black">
+            Reggie Books Administration
+          </p>
+
+          <p class="mt-1 text-xs text-reggie-muted">
+            Illinois State University
+          </p>
+        </div>
+
+        <p class="text-xs text-reggie-muted">Made for Redbirds.</p>
+      </footer>
+    </main>
+
+    <script>
+      async function loadReports() {
+        const status = document.getElementById("status");
         try {
-          const response = await fetch(endpoint, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(requestBody)
-          });
+          const response = await fetch("/api/admin/reported-books");
           if (response.status === 401) {
-            window.location.assign('/admin-login');
+            window.location.assign("/admin-login");
             return;
           }
-          const result = await response.json();
-          if (!response.ok) throw new Error(result.message);
-          window.location.reload();
-        } catch (error) {
-          document.getElementById('status').textContent = error.message || 'Action failed.';
-          button.disabled = false;
-        }
-      });
-      return button;
-    }
+          if (!response.ok) throw new Error("Could not load reports");
 
-    loadReports();
-  </script>
-</body>
+          const reports = await response.json();
+          const body = document.getElementById("reports-body");
+          if (reports.length === 0) {
+            status.textContent = "There are no reported books.";
+            return;
+          }
+
+          for (const report of reports) {
+            const row = document.createElement("tr");
+            for (const value of [
+              report.reportId,
+              report.bookId,
+              report.title,
+              report.isbn,
+              report.author,
+              report.price,
+              report.condition,
+              report.reason,
+              report.sellerEmail,
+            ]) {
+              const cell = document.createElement("td");
+              cell.textContent = value ?? "";
+              row.appendChild(cell);
+            }
+
+            const actionsCell = document.createElement("td");
+            actionsCell.appendChild(
+              makeActionButton(
+                "Delete book",
+                "/api/admin/reported-books/delete-book",
+                { bookId: report.bookId }
+              )
+            );
+            actionsCell.appendChild(document.createElement("br"));
+            actionsCell.appendChild(
+              makeActionButton(
+                "Remove from list",
+                "/api/admin/reported-books/remove-report",
+                { reportId: report.reportId }
+              )
+            );
+            actionsCell.appendChild(document.createElement("br"));
+            const removeStudentButton = makeActionButton(
+              "Remove student and book",
+              "/api/admin/reported-books/remove-student",
+              {
+                sellerEmail: report.sellerEmail,
+                bookId: report.bookId,
+              }
+            );
+            removeStudentButton.disabled = !report.sellerEmail;
+            actionsCell.appendChild(removeStudentButton);
+            row.appendChild(actionsCell);
+            body.appendChild(row);
+          }
+          status.textContent = "";
+          document.getElementById("reports-table").hidden = false;
+        } catch (error) {
+          status.textContent = "Could not load the reported books.";
+        }
+      }
+
+      function makeActionButton(label, endpoint, requestBody) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.textContent = label;
+        button.addEventListener("click", async () => {
+          if (!window.confirm(`${label}?`)) return;
+          button.disabled = true;
+          try {
+            const response = await fetch(endpoint, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(requestBody),
+            });
+            if (response.status === 401) {
+              window.location.assign("/admin-login");
+              return;
+            }
+            const result = await response.json();
+            if (!response.ok) throw new Error(result.message);
+            window.location.reload();
+          } catch (error) {
+            document.getElementById("status").textContent =
+              error.message || "Action failed.";
+            button.disabled = false;
+          }
+        });
+        return button;
+      }
+
+      loadReports();
+    </script>
+  </body>
 </html>

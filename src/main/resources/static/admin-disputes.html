@@ -1,130 +1,691 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Disputes</title>
-  <style>
-    main { margin: 24px auto; text-align: center; }
-    .table-scroll { max-width: calc(100vw - 32px); overflow-x: auto; margin: 0 auto; }
-    table { margin: 0 auto; }
-  </style>
-</head>
-<body>
-  <main>
-    <h1>Disputes</h1>
-    <p id="status">Loading disputes...</p>
-    <h2>Unresolved disputes</h2>
-    <p id="unresolved-empty" hidden>There are no unresolved disputes.</p>
-    <div class="table-scroll">
-    <table id="disputes-table" hidden border="1" cellpadding="6">
-      <thead>
-        <tr>
-          <th>Dispute ID</th>
-          <th>Buyer ID</th>
-          <th>Buyer email</th>
-          <th>Seller email</th>
-          <th>Book ID</th>
-          <th>Dispute status</th>
-          <th>Transaction status</th>
-          <th>Reason</th>
-          <th>Description</th>
-          <th>Actions</th>
-        </tr>
-      </thead>
-      <tbody id="disputes-body"></tbody>
-    </table>
-    </div>
-    <h2>Resolved disputes</h2>
-    <p id="resolved-empty" hidden>There are no resolved disputes.</p>
-    <ul id="resolved-list"></ul>
-    <p><a href="/admin-home">Back to admin home</a></p>
-  </main>
-  <script>
-    async function loadDisputes() {
-      const status = document.getElementById('status');
-      try {
-        const response = await fetch('/api/admin/disputes');
-        if (response.status === 401) {
-          window.location.assign('/admin-login');
-          return;
-        }
-        if (!response.ok) throw new Error('Could not load disputes');
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="stylesheet" href="/css/output.css" />
+    <title>Disputes</title>
+  </head>
 
-        const disputes = await response.json();
-        const body = document.getElementById('disputes-body');
-        let unresolvedCount = 0;
-        let resolvedCount = 0;
-        for (const dispute of disputes) {
-          if (dispute.resolution && dispute.resolution.trim() !== '') {
-            const item = document.createElement('li');
-            item.textContent = `Dispute ${dispute.disputeId}: ${dispute.reason ?? ''} - ${dispute.resolution}`;
-            document.getElementById('resolved-list').appendChild(item);
-            resolvedCount++;
-            continue;
-          }
+  <body class="min-h-screen bg-reggie-background">
+    <header class="border-b border-white/10 bg-reggie-black text-white">
+      <div
+        class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-6 py-5 lg:px-8"
+      >
+        <div class="flex items-center gap-3">
+          <div
+            class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-reggie-red text-white shadow-brand"
+          >
+            <svg
+              width="26"
+              height="26"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M12 7v14" />
+              <path
+                d="M3 18V5a1 1 0 0 1 1-1h3a5 5 0 0 1 5 5 5 5 0 0 1 5-5h3a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-4a4 4 0 0 0-4 2 4 4 0 0 0-4-2H4a1 1 0 0 1-1-1Z"
+              />
+            </svg>
+          </div>
 
-          const row = document.createElement('tr');
-          for (const value of [
-            dispute.disputeId, dispute.buyerId, dispute.buyerEmail, dispute.sellerEmail,
-            dispute.bookId, dispute.status, dispute.transactionStatus,
-            dispute.reason, dispute.description
-          ]) {
-            const cell = document.createElement('td');
-            cell.textContent = value ?? '';
-            row.appendChild(cell);
-          }
+          <div>
+            <p class="font-heading text-xl font-bold text-white">
+              Reggie Books
+            </p>
 
-          const actionsCell = document.createElement('td');
-          const refundLabel = dispute.buyerEmail
-            ? `Refund ${dispute.buyerEmail}` : 'Refund buyer';
-          actionsCell.appendChild(makeActionButton(refundLabel, dispute.disputeId, 'REFUND'));
-          actionsCell.appendChild(document.createElement('br'));
-          actionsCell.appendChild(makeActionButton(
-            'Resolve without refund', dispute.disputeId, 'NO_REFUND'));
-          row.appendChild(actionsCell);
-          body.appendChild(row);
-          unresolvedCount++;
-        }
+            <p class="text-xs text-white/50">Administration Portal</p>
+          </div>
+        </div>
 
-        status.textContent = '';
-        document.getElementById('disputes-table').hidden = unresolvedCount === 0;
-        document.getElementById('unresolved-empty').hidden = unresolvedCount !== 0;
-        document.getElementById('resolved-empty').hidden = resolvedCount !== 0;
-      } catch (error) {
-        status.textContent = 'Could not load disputes.';
-      }
-    }
+        <span
+          class="hidden items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-2 text-xs font-semibold text-white/80 sm:inline-flex"
+        >
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z" />
+            <path d="m9 12 2 2 4-4" />
+          </svg>
 
-    function makeActionButton(label, disputeId, action) {
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.textContent = label;
-      button.addEventListener('click', async () => {
-        if (!window.confirm(`${label}?`)) return;
-        button.disabled = true;
+          Administrator
+        </span>
+      </div>
+    </header>
+
+    <main class="mx-auto max-w-7xl px-6 py-10 lg:px-8 lg:py-12">
+      <a
+        href="/admin-home"
+        class="inline-flex items-center gap-2 text-sm font-semibold text-reggie-muted transition-colors hover:text-reggie-red"
+      >
+        <svg
+          width="18"
+          height="18"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M19 12H5" />
+          <path d="m12 19-7-7 7-7" />
+        </svg>
+
+        Back to admin home
+      </a>
+
+      <div class="mt-8 mb-8">
+        <p class="text-xs font-bold uppercase tracking-[0.2em] text-reggie-red">
+          Transaction Management
+        </p>
+
+        <h1 class="mt-3 text-3xl font-bold text-reggie-black sm:text-4xl">
+          Disputes
+        </h1>
+
+        <p class="mt-3 text-sm text-reggie-muted">
+          Review student disputes, manage resolutions, and access resolved
+          dispute history.
+        </p>
+      </div>
+
+      <section
+        class="relative overflow-hidden rounded-3xl bg-reggie-black p-8 text-white shadow-card sm:p-10"
+      >
+        <div
+          class="pointer-events-none absolute inset-0 bg-linear-to-br from-reggie-red/30 via-transparent to-transparent"
+        ></div>
+
+        <div
+          class="pointer-events-none absolute -right-24 -top-32 h-96 w-96 rounded-full bg-reggie-red/25 blur-3xl"
+        ></div>
+
+        <div
+          class="relative flex flex-col items-start gap-6 sm:flex-row sm:items-center"
+        >
+          <div
+            class="flex h-24 w-24 shrink-0 items-center justify-center rounded-2xl border border-white/15 bg-white/10 text-white"
+          >
+            <svg
+              width="44"
+              height="44"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M12 3v18M5 21h14M3 7h18" />
+              <path d="m6 7-4 8h8L6 7ZM18 7l-4 8h8l-4-8Z" />
+            </svg>
+          </div>
+
+          <div>
+            <span
+              class="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-medium text-white/80"
+            >
+              <span class="h-2 w-2 rounded-full bg-red-400"></span>
+              DISPUTE RESOLUTION CENTER
+            </span>
+
+            <h2 class="mt-4 text-3xl font-bold sm:text-4xl">
+              Fair resolutions.
+              <span class="text-red-400">Stronger community.</span>
+            </h2>
+
+            <p class="mt-3 max-w-xl text-sm leading-relaxed text-white/65">
+              Review transaction concerns carefully and make informed decisions
+              that support a responsible campus marketplace.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section class="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-3">
+        <div
+          class="rounded-2xl border border-reggie-border bg-white p-6 shadow-card"
+        >
+          <div
+            class="flex h-12 w-12 items-center justify-center rounded-xl bg-amber-50 text-reggie-warning"
+          >
+            <svg
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="12" cy="12" r="10" />
+              <path d="M12 8v5M12 16h.01" />
+            </svg>
+          </div>
+
+          <h3 class="mt-4 font-bold text-reggie-black">Review Disputes</h3>
+
+          <p class="mt-2 text-xs leading-relaxed text-reggie-muted">
+            Examine transaction information and concerns submitted by students.
+          </p>
+        </div>
+
+        <div
+          class="rounded-2xl border border-reggie-border bg-white p-6 shadow-card"
+        >
+          <div
+            class="flex h-12 w-12 items-center justify-center rounded-xl bg-reggie-light-red text-reggie-red"
+          >
+            <svg
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <rect x="2" y="5" width="20" height="14" rx="2" />
+              <path d="M2 10h20M6 15h4" />
+            </svg>
+          </div>
+
+          <h3 class="mt-4 font-bold text-reggie-black">Manage Resolutions</h3>
+
+          <p class="mt-2 text-xs leading-relaxed text-reggie-muted">
+            Determine whether a dispute should be resolved with or without a
+            refund.
+          </p>
+        </div>
+
+        <div
+          class="rounded-2xl border border-reggie-border bg-white p-6 shadow-card"
+        >
+          <div
+            class="flex h-12 w-12 items-center justify-center rounded-xl bg-green-50 text-reggie-success"
+          >
+            <svg
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="12" cy="12" r="10" />
+              <path d="m8 12 3 3 5-6" />
+            </svg>
+          </div>
+
+          <h3 class="mt-4 font-bold text-reggie-black">Resolution History</h3>
+
+          <p class="mt-2 text-xs leading-relaxed text-reggie-muted">
+            Review previously resolved disputes and their recorded outcomes.
+          </p>
+        </div>
+      </section>
+
+      <p
+        id="status"
+        role="status"
+        class="mt-8 rounded-xl border border-reggie-border bg-white p-4 text-sm font-medium leading-relaxed text-reggie-black shadow-card empty:hidden"
+      >
+        Loading disputes...
+      </p>
+
+      <section
+        class="mt-8 overflow-hidden rounded-3xl border border-reggie-border bg-white shadow-card"
+      >
+        <div
+          class="flex flex-wrap items-center justify-between gap-4 border-b border-reggie-border p-6 sm:p-8"
+        >
+          <div class="flex items-center gap-4">
+            <div
+              class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-reggie-warning"
+            >
+              <svg
+                width="24"
+                height="24"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z" />
+                <path d="M12 8v5M12 16h.01" />
+              </svg>
+            </div>
+
+            <div>
+              <h2 class="text-xl font-bold text-reggie-black">
+                Unresolved disputes
+              </h2>
+
+              <p class="mt-1 text-sm text-reggie-muted">
+                Disputes awaiting administrative resolution.
+              </p>
+            </div>
+          </div>
+
+          <span
+            class="inline-flex items-center gap-2 rounded-full bg-amber-50 px-4 py-2 text-xs font-semibold text-reggie-warning"
+          >
+            <span class="h-2 w-2 rounded-full bg-amber-500"></span>
+
+            Awaiting Resolution
+          </span>
+        </div>
+
+        <p
+          id="unresolved-empty"
+          hidden
+          class="m-6 rounded-2xl border border-dashed border-reggie-border bg-reggie-background px-6 py-12 text-center text-sm font-medium text-reggie-muted sm:m-8"
+        >
+          There are no unresolved disputes.
+        </p>
+
+        <div class="table-scroll w-full overflow-x-auto">
+          <table
+            id="disputes-table"
+            hidden
+            class="w-full min-w-[1600px] border-collapse text-left"
+          >
+            <thead class="border-b border-reggie-border bg-slate-50">
+              <tr
+                class="[&_th]:whitespace-nowrap [&_th]:px-4 [&_th]:py-5 [&_th]:text-xs [&_th]:font-bold [&_th]:uppercase [&_th]:tracking-wide [&_th]:text-reggie-muted [&_th:first-child]:pl-6 [&_th:last-child]:pr-6"
+              >
+                <th>Dispute ID</th>
+                <th>Buyer ID</th>
+                <th>Buyer email</th>
+                <th>Seller email</th>
+                <th>Book ID</th>
+                <th>Dispute status</th>
+                <th>Transaction status</th>
+                <th>Reason</th>
+                <th>Description</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+
+            <tbody
+              id="disputes-body"
+              class="[&_tr]:border-b [&_tr]:border-reggie-border [&_tr:last-child]:border-b-0 [&_tr]:transition-colors [&_tr:hover]:bg-slate-50 [&_td]:px-4 [&_td]:py-6 [&_td]:align-top [&_td]:text-sm [&_td]:leading-relaxed [&_td]:text-reggie-muted [&_td:first-child]:min-w-36 [&_td:first-child]:pl-6 [&_td:first-child]:font-semibold [&_td:first-child]:text-reggie-black [&_td:nth-child(2)]:min-w-36 [&_td:nth-child(3)]:min-w-44 [&_td:nth-child(3)]:wrap-anywhere [&_td:nth-child(4)]:min-w-44 [&_td:nth-child(4)]:wrap-anywhere [&_td:nth-child(5)]:min-w-36 [&_td:nth-child(6)]:font-semibold [&_td:nth-child(6)]:text-reggie-warning [&_td:nth-child(7)]:font-semibold [&_td:nth-child(7)]:text-reggie-black [&_td:nth-child(8)]:min-w-44 [&_td:nth-child(8)]:font-semibold [&_td:nth-child(8)]:wrap-anywhere [&_td:nth-child(8)]:text-reggie-black [&_td:nth-child(9)]:min-w-64 [&_td:nth-child(9)]:wrap-anywhere [&_td:last-child]:min-w-60 [&_td:last-child]:pr-6 [&_button]:mb-2 [&_button]:w-full [&_button]:rounded-xl [&_button]:border [&_button]:px-4 [&_button]:py-3 [&_button]:text-xs [&_button]:font-semibold [&_button]:wrap-anywhere [&_button]:transition-all [&_button]:duration-200 [&_button:first-of-type]:border-green-200 [&_button:first-of-type]:bg-green-50 [&_button:first-of-type]:text-reggie-success [&_button:first-of-type:not(:disabled):hover]:border-green-300 [&_button:first-of-type:not(:disabled):hover]:bg-green-100 [&_button:last-of-type]:border-reggie-border [&_button:last-of-type]:bg-white [&_button:last-of-type]:text-reggie-black [&_button:last-of-type:not(:disabled):hover]:border-reggie-red [&_button:last-of-type:not(:disabled):hover]:bg-reggie-light-red [&_button:last-of-type:not(:disabled):hover]:text-reggie-red [&_button:disabled]:opacity-50 [&_br]:hidden"
+            ></tbody>
+          </table>
+        </div>
+
+        <div
+          class="flex items-start gap-3 border-t border-reggie-border bg-slate-50 px-6 py-5"
+        >
+          <svg
+            class="shrink-0 text-reggie-muted"
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <circle cx="12" cy="12" r="10" />
+            <path d="M12 11v5M12 8h.01" />
+          </svg>
+
+          <p class="text-xs leading-relaxed text-reggie-muted">
+            Scroll horizontally to review all transaction details and available
+            resolution actions.
+          </p>
+        </div>
+      </section>
+
+      <section
+        class="mt-8 overflow-hidden rounded-3xl border border-reggie-border bg-white shadow-card"
+      >
+        <div
+          class="flex flex-wrap items-center justify-between gap-4 border-b border-reggie-border p-6 sm:p-8"
+        >
+          <div class="flex items-center gap-4">
+            <div
+              class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-green-50 text-reggie-success"
+            >
+              <svg
+                width="24"
+                height="24"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <circle cx="12" cy="12" r="10" />
+                <path d="m8 12 3 3 5-6" />
+              </svg>
+            </div>
+
+            <div>
+              <h2 class="text-xl font-bold text-reggie-black">
+                Resolved disputes
+              </h2>
+
+              <p class="mt-1 text-sm text-reggie-muted">
+                Previously reviewed disputes and their resolutions.
+              </p>
+            </div>
+          </div>
+
+          <span
+            class="inline-flex items-center gap-2 rounded-full bg-green-50 px-4 py-2 text-xs font-semibold text-reggie-success"
+          >
+            <span class="h-2 w-2 rounded-full bg-green-500"></span>
+
+            Resolution History
+          </span>
+        </div>
+
+        <div class="p-6 sm:p-8">
+          <p
+            id="resolved-empty"
+            hidden
+            class="rounded-2xl border border-dashed border-reggie-border bg-reggie-background px-6 py-12 text-center text-sm font-medium text-reggie-muted"
+          >
+            There are no resolved disputes.
+          </p>
+
+          <ul
+            id="resolved-list"
+            class="space-y-4 empty:hidden [&_li]:rounded-2xl [&_li]:border [&_li]:border-reggie-border [&_li]:border-l-4 [&_li]:border-l-reggie-success [&_li]:bg-reggie-background [&_li]:p-5 [&_li]:text-sm [&_li]:font-medium [&_li]:leading-relaxed [&_li]:wrap-anywhere [&_li]:text-reggie-black [&_li]:transition-colors [&_li:hover]:bg-green-50"
+          ></ul>
+        </div>
+      </section>
+
+      <section
+        class="mt-8 rounded-3xl border border-reggie-border bg-white p-6 shadow-card sm:p-8"
+      >
+        <div class="flex items-start gap-4">
+          <div
+            class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-reggie-light-red text-reggie-red"
+          >
+            <svg
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="12" cy="12" r="10" />
+              <path d="M12 11v5M12 8h.01" />
+            </svg>
+          </div>
+
+          <div>
+            <h2 class="text-lg font-bold text-reggie-black">
+              Understanding Resolution Actions
+            </h2>
+
+            <p class="mt-2 text-sm leading-relaxed text-reggie-muted">
+              Review the dispute information before selecting the appropriate
+              resolution.
+            </p>
+          </div>
+        </div>
+
+        <div class="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2">
+          <div class="rounded-2xl border border-green-200 bg-green-50 p-6">
+            <div class="flex items-center gap-3">
+              <div
+                class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-reggie-success"
+              >
+                <svg
+                  width="22"
+                  height="22"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <rect x="2" y="5" width="20" height="14" rx="2" />
+                  <path d="M2 10h20M6 15h4" />
+                </svg>
+              </div>
+
+              <h3 class="text-sm font-bold text-reggie-success">
+                Refund Buyer
+              </h3>
+            </div>
+
+            <p class="mt-4 text-sm leading-relaxed text-reggie-muted">
+              Select this action when the appropriate dispute resolution
+              involves issuing a refund to the buyer.
+            </p>
+          </div>
+
+          <div
+            class="rounded-2xl border border-reggie-border bg-reggie-background p-6"
+          >
+            <div class="flex items-center gap-3">
+              <div
+                class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-reggie-black"
+              >
+                <svg
+                  width="22"
+                  height="22"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <circle cx="12" cy="12" r="10" />
+                  <path d="m8 12 3 3 5-6" />
+                </svg>
+              </div>
+
+              <h3 class="text-sm font-bold text-reggie-black">
+                Resolve Without Refund
+              </h3>
+            </div>
+
+            <p class="mt-4 text-sm leading-relaxed text-reggie-muted">
+              Select this action when the dispute should be resolved without
+              issuing a refund to the buyer.
+            </p>
+          </div>
+        </div>
+
+        <div
+          class="mt-6 flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-5"
+        >
+          <svg
+            class="shrink-0 text-reggie-warning"
+            width="22"
+            height="22"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <circle cx="12" cy="12" r="10" />
+            <path d="M12 11v5M12 8h.01" />
+          </svg>
+
+          <div>
+            <h3 class="text-sm font-bold text-reggie-warning">
+              Confirmation Required
+            </h3>
+
+            <p class="mt-2 text-xs leading-relaxed text-reggie-muted">
+              Both resolution actions require confirmation before the request is
+              submitted. Verify the selected dispute and intended resolution
+              before continuing.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <footer
+        class="mt-12 flex flex-col items-center justify-between gap-4 border-t border-reggie-border py-8 sm:flex-row"
+      >
+        <div>
+          <p class="text-sm font-bold text-reggie-black">
+            Reggie Books Administration
+          </p>
+
+          <p class="mt-1 text-xs text-reggie-muted">
+            Illinois State University
+          </p>
+        </div>
+
+        <p class="text-xs text-reggie-muted">Made for Redbirds.</p>
+      </footer>
+    </main>
+
+    <script>
+      async function loadDisputes() {
+        const status = document.getElementById("status");
         try {
-          const response = await fetch('/api/admin/disputes/resolve', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ disputeId, action })
-          });
+          const response = await fetch("/api/admin/disputes");
           if (response.status === 401) {
-            window.location.assign('/admin-login');
+            window.location.assign("/admin-login");
             return;
           }
-          const result = await response.json();
-          if (!response.ok) throw new Error(result.message);
-          window.location.reload();
-        } catch (error) {
-          document.getElementById('status').textContent = error.message || 'Could not save resolution.';
-          button.disabled = false;
-        }
-      });
-      return button;
-    }
+          if (!response.ok) throw new Error("Could not load disputes");
 
-    loadDisputes();
-  </script>
-</body>
+          const disputes = await response.json();
+          const body = document.getElementById("disputes-body");
+          let unresolvedCount = 0;
+          let resolvedCount = 0;
+          for (const dispute of disputes) {
+            if (dispute.resolution && dispute.resolution.trim() !== "") {
+              const item = document.createElement("li");
+              item.textContent = `Dispute ${dispute.disputeId}: ${
+                dispute.reason ?? ""
+              } - ${dispute.resolution}`;
+              document.getElementById("resolved-list").appendChild(item);
+              resolvedCount++;
+              continue;
+            }
+
+            const row = document.createElement("tr");
+            for (const value of [
+              dispute.disputeId,
+              dispute.buyerId,
+              dispute.buyerEmail,
+              dispute.sellerEmail,
+              dispute.bookId,
+              dispute.status,
+              dispute.transactionStatus,
+              dispute.reason,
+              dispute.description,
+            ]) {
+              const cell = document.createElement("td");
+              cell.textContent = value ?? "";
+              row.appendChild(cell);
+            }
+
+            const actionsCell = document.createElement("td");
+            const refundLabel = dispute.buyerEmail
+              ? `Refund ${dispute.buyerEmail}`
+              : "Refund buyer";
+            actionsCell.appendChild(
+              makeActionButton(refundLabel, dispute.disputeId, "REFUND")
+            );
+            actionsCell.appendChild(document.createElement("br"));
+            actionsCell.appendChild(
+              makeActionButton(
+                "Resolve without refund",
+                dispute.disputeId,
+                "NO_REFUND"
+              )
+            );
+            row.appendChild(actionsCell);
+            body.appendChild(row);
+            unresolvedCount++;
+          }
+
+          status.textContent = "";
+          document.getElementById("disputes-table").hidden =
+            unresolvedCount === 0;
+          document.getElementById("unresolved-empty").hidden =
+            unresolvedCount !== 0;
+          document.getElementById("resolved-empty").hidden =
+            resolvedCount !== 0;
+        } catch (error) {
+          status.textContent = "Could not load disputes.";
+        }
+      }
+
+      function makeActionButton(label, disputeId, action) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.textContent = label;
+        button.addEventListener("click", async () => {
+          if (!window.confirm(`${label}?`)) return;
+          button.disabled = true;
+          try {
+            const response = await fetch("/api/admin/disputes/resolve", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ disputeId, action }),
+            });
+            if (response.status === 401) {
+              window.location.assign("/admin-login");
+              return;
+            }
+            const result = await response.json();
+            if (!response.ok) throw new Error(result.message);
+            window.location.reload();
+          } catch (error) {
+            document.getElementById("status").textContent =
+              error.message || "Could not save resolution.";
+            button.disabled = false;
+          }
+        });
+        return button;
+      }
+
+      loadDisputes();
+    </script>
+  </body>
 </html>

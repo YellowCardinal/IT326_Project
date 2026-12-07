@@ -1,0 +1,68 @@
+@import "tailwindcss";
+
+@theme {
+  /* Brand Colors */
+  --color-reggie-red: #ce1126;
+  --color-reggie-dark-red: #a50e20;
+  --color-reggie-light-red: #fff1f2;
+
+  /* Neutral Colors */
+  --color-reggie-black: #18181b;
+  --color-reggie-white: #ffffff;
+  --color-reggie-background: #f8fafc;
+  --color-reggie-muted: #64748b;
+  --color-reggie-border: #e2e8f0;
+
+  /* Status Colors */
+  --color-reggie-success: #16a34a;
+  --color-reggie-warning: #d97706;
+  --color-reggie-error: #dc2626;
+  --color-reggie-info: #2563eb;
+
+  /* Typography */
+  --font-sans: "Inter", Arial, sans-serif;
+  --font-heading: "Plus Jakarta Sans", Arial, sans-serif;
+
+  /* Custom Shadows */
+  --shadow-card: 0 4px 20px rgb(0 0 0 / 0.05);
+  --shadow-card-hover: 0 12px 32px rgb(0 0 0 / 0.1);
+  --shadow-brand: 0 8px 24px rgb(206 17 38 / 0.2);
+}
+
+/* Global Base Styles */
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-reggie-background text-reggie-black font-sans antialiased;
+    min-height: 100vh;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    @apply font-heading font-bold tracking-tight;
+  }
+
+  button:not(:disabled) {
+    @apply cursor-pointer;
+  }
+
+  button:disabled {
+    @apply cursor-not-allowed opacity-50;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-4 outline-reggie-red;
+  }
+
+  ::selection {
+    @apply bg-reggie-red text-white;
+  }
+}
