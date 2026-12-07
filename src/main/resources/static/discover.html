@@ -4,55 +4,494 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Discover Books</title>
-    <style>
-      main {
-        text-align: center;
-        margin-top: 40px;
-      }
-      table {
-        margin: 0 auto;
-      }
-    </style>
+    <link rel="stylesheet" href="/css/output.css" />
   </head>
   <body>
-    <main>
-      <h1>Books for Sale</h1>
-      <p>
-        <input type="text" id="title-search" placeholder="Enter book title" />
-        <button type="button" id="search-title-button">Search by Title</button>
-      </p>
-      <p>
-        <input type="text" id="author-search" placeholder="Enter author name" />
-        <button type="button" id="search-author-button">
-          Search by Author
-        </button>
-      </p>
+    <header class="border-b border-reggie-border bg-white">
+      <div
+        class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-6 py-5 lg:px-8"
+      >
+        <div class="flex items-center gap-3">
+          <div
+            class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-reggie-red text-white shadow-brand"
+          >
+            <svg
+              width="26"
+              height="26"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M12 7v14" />
+              <path
+                d="M3 18V5a1 1 0 0 1 1-1h3a5 5 0 0 1 5 5 5 5 0 0 1 5-5h3a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-4a4 4 0 0 0-4 2 4 4 0 0 0-4-2H4a1 1 0 0 1-1-1Z"
+              />
+            </svg>
+          </div>
+          <div>
+            <p class="font-heading text-xl font-bold text-reggie-black">
+              Reggie Books
+            </p>
+            <p class="text-xs text-reggie-muted">Illinois State University</p>
+          </div>
+        </div>
 
-      <p>
-        <input type="text" id="isbn-search" placeholder="Enter ISBN" />
-        <button type="button" id="search-isbn-button">
-          Search by ISBN
-        </button>
-      </p>
-      <p>
-        <button type="button" id="clear-search-button">Clear Search</button>
-      </p>
-      <p id="status">Loading books...</p>
-      <p id="empty" hidden>No books are listed for sale right now.</p>
-      <table id="books-table" hidden border="1" cellpadding="6">
-        <thead>
-          <tr>
-            <th>Title</th>
-            <th>Author</th>
-            <th>ISBN</th>
-            <th>Price</th>
-            <th>Condition</th>
-          </tr>
-        </thead>
-        <tbody id="books-body"></tbody>
-      </table>
-      <p><a href="/student-home">Back to student home</a></p>
+        <span
+          class="hidden rounded-full bg-reggie-light-red px-4 py-2 text-xs font-semibold text-reggie-red sm:inline-flex"
+        >
+          Student Portal
+        </span>
+      </div>
+    </header>
+
+    <main class="mx-auto max-w-7xl px-6 py-10 lg:px-8 lg:py-12">
+      <a
+        href="/student-home"
+        class="inline-flex items-center gap-2 text-sm font-semibold text-reggie-muted transition-colors hover:text-reggie-red"
+      >
+        <svg
+          width="18"
+          height="18"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M19 12H5" />
+          <path d="m12 19-7-7 7-7" />
+        </svg>
+        Back to student home
+      </a>
+
+      <div class="mb-8 mt-8">
+        <p class="text-xs font-bold uppercase tracking-[0.2em] text-reggie-red">
+          Student Marketplace
+        </p>
+        <h1 class="mt-3 text-3xl font-bold text-reggie-black sm:text-4xl">
+          Books for Sale
+        </h1>
+        <p class="mt-3 text-sm text-reggie-muted">
+          Discover textbooks listed by fellow Illinois State University
+          students.
+        </p>
+      </div>
+
+      <section
+        class="relative overflow-hidden rounded-3xl bg-reggie-black p-8 text-white shadow-card sm:p-10"
+      >
+        <div
+          class="pointer-events-none absolute inset-0 bg-linear-to-br from-reggie-red/30 via-transparent to-transparent"
+        ></div>
+        <div
+          class="pointer-events-none absolute -right-24 -top-32 h-96 w-96 rounded-full bg-reggie-red/25 blur-3xl"
+        ></div>
+
+        <div
+          class="relative flex flex-col items-start gap-6 sm:flex-row sm:items-center"
+        >
+          <div
+            class="flex h-24 w-24 shrink-0 items-center justify-center rounded-2xl border border-white/15 bg-white/10 text-white"
+          >
+            <svg
+              width="44"
+              height="44"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+              <path
+                d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"
+              />
+              <path d="M8 7h8" />
+              <path d="M8 11h6" />
+            </svg>
+          </div>
+
+          <div>
+            <span
+              class="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-medium text-white/80"
+            >
+              <span class="h-2 w-2 rounded-full bg-red-400"></span>
+              Explore the Marketplace
+            </span>
+
+            <h2 class="mt-4 text-3xl font-bold sm:text-4xl">
+              Find your next chapter.
+            </h2>
+
+            <p class="mt-3 max-w-xl text-sm leading-relaxed text-white/65">
+              Find the textbooks you need, explore listings from fellow
+              Redbirds, and discover affordable options for your next semester.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section
+        class="mt-8 rounded-3xl border border-reggie-border bg-white p-6 shadow-card sm:p-8"
+      >
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div class="flex items-center gap-4">
+            <div
+              class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-reggie-light-red text-reggie-red"
+            >
+              <svg
+                width="24"
+                height="24"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <circle cx="11" cy="11" r="8" />
+                <path d="m21 21-4.35-4.35" />
+              </svg>
+            </div>
+
+            <div>
+              <h2 class="text-xl font-bold text-reggie-black">Find a Book</h2>
+              <p class="mt-1 text-sm text-reggie-muted">
+                Search the marketplace by title, author, or ISBN.
+              </p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            id="clear-search-button"
+            class="inline-flex items-center justify-center gap-2 rounded-xl border border-reggie-border bg-white px-4 py-3 text-sm font-semibold text-reggie-muted transition-all duration-200 hover:border-reggie-red hover:bg-reggie-light-red hover:text-reggie-red"
+          >
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+              <path d="M3 3v5h5" />
+            </svg>
+            Clear Search
+          </button>
+        </div>
+
+        <div class="mt-8 grid gap-5 lg:grid-cols-3">
+          <div
+            class="rounded-2xl border border-reggie-border bg-reggie-background p-5"
+          >
+            <div class="mb-4 flex items-center gap-3">
+              <div
+                class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-white text-reggie-red shadow-card"
+              >
+                <svg
+                  width="20"
+                  height="20"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+                  <path
+                    d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"
+                  />
+                </svg>
+              </div>
+
+              <div>
+                <label
+                  for="title-search"
+                  class="text-sm font-bold text-reggie-black"
+                >
+                  Book Title
+                </label>
+                <p class="mt-1 text-xs text-reggie-muted">
+                  Find a book by its name.
+                </p>
+              </div>
+            </div>
+
+            <input
+              type="text"
+              id="title-search"
+              placeholder="Enter book title"
+              class="w-full rounded-xl border border-reggie-border bg-white px-4 py-3.5 text-sm text-reggie-black placeholder:text-reggie-muted transition-all duration-200 focus:border-reggie-red focus:outline-none focus:ring-4 focus:ring-reggie-red/10"
+            />
+
+            <button
+              type="button"
+              id="search-title-button"
+              class="mt-3 w-full rounded-xl bg-reggie-red px-4 py-3 text-sm font-semibold text-white transition-all duration-200 hover:-translate-y-0.5 hover:bg-reggie-dark-red hover:shadow-brand"
+            >
+              Search by Title
+            </button>
+          </div>
+
+          <div
+            class="rounded-2xl border border-reggie-border bg-reggie-background p-5"
+          >
+            <div class="mb-4 flex items-center gap-3">
+              <div
+                class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-white text-reggie-red shadow-card"
+              >
+                <svg
+                  width="20"
+                  height="20"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                  <circle cx="12" cy="7" r="4" />
+                </svg>
+              </div>
+
+              <div>
+                <label
+                  for="author-search"
+                  class="text-sm font-bold text-reggie-black"
+                >
+                  Author Name
+                </label>
+                <p class="mt-1 text-xs text-reggie-muted">
+                  Explore books by author.
+                </p>
+              </div>
+            </div>
+
+            <input
+              type="text"
+              id="author-search"
+              placeholder="Enter author name"
+              class="w-full rounded-xl border border-reggie-border bg-white px-4 py-3.5 text-sm text-reggie-black placeholder:text-reggie-muted transition-all duration-200 focus:border-reggie-red focus:outline-none focus:ring-4 focus:ring-reggie-red/10"
+            />
+
+            <button
+              type="button"
+              id="search-author-button"
+              class="mt-3 w-full rounded-xl bg-reggie-red px-4 py-3 text-sm font-semibold text-white transition-all duration-200 hover:-translate-y-0.5 hover:bg-reggie-dark-red hover:shadow-brand"
+            >
+              Search by Author
+            </button>
+          </div>
+
+          <div
+            class="rounded-2xl border border-reggie-border bg-reggie-background p-5"
+          >
+            <div class="mb-4 flex items-center gap-3">
+              <div
+                class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-white text-reggie-red shadow-card"
+              >
+                <svg
+                  width="20"
+                  height="20"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M3 5v14" />
+                  <path d="M7 5v14" />
+                  <path d="M10 5v14" />
+                  <path d="M14 5v14" />
+                  <path d="M17 5v14" />
+                  <path d="M21 5v14" />
+                </svg>
+              </div>
+
+              <div>
+                <label
+                  for="isbn-search"
+                  class="text-sm font-bold text-reggie-black"
+                >
+                  ISBN Number
+                </label>
+                <p class="mt-1 text-xs text-reggie-muted">
+                  Find a specific textbook.
+                </p>
+              </div>
+            </div>
+
+            <input
+              type="text"
+              id="isbn-search"
+              placeholder="Enter ISBN"
+              class="w-full rounded-xl border border-reggie-border bg-white px-4 py-3.5 text-sm text-reggie-black placeholder:text-reggie-muted transition-all duration-200 focus:border-reggie-red focus:outline-none focus:ring-4 focus:ring-reggie-red/10"
+            />
+
+            <button
+              type="button"
+              id="search-isbn-button"
+              class="mt-3 w-full rounded-xl bg-reggie-red px-4 py-3 text-sm font-semibold text-white transition-all duration-200 hover:-translate-y-0.5 hover:bg-reggie-dark-red hover:shadow-brand"
+            >
+              Search by ISBN
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <section
+        class="mt-8 overflow-hidden rounded-3xl border border-reggie-border bg-white shadow-card"
+      >
+        <div
+          class="flex flex-wrap items-center justify-between gap-4 border-b border-reggie-border p-6 sm:p-8"
+        >
+          <div class="flex items-center gap-4">
+            <div
+              class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-reggie-light-red text-reggie-red"
+            >
+              <svg
+                width="24"
+                height="24"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <rect x="3" y="3" width="18" height="18" rx="2" />
+                <path d="M3 9h18" />
+                <path d="M9 9v12" />
+              </svg>
+            </div>
+
+            <div>
+              <h2 class="text-xl font-bold text-reggie-black">
+                Available Books
+              </h2>
+              <p class="mt-1 text-sm text-reggie-muted">
+                Select a book title to view its listing details.
+              </p>
+            </div>
+          </div>
+
+          <span
+            class="inline-flex items-center gap-2 rounded-full bg-reggie-light-red px-4 py-2 text-xs font-semibold text-reggie-red"
+          >
+            <span class="h-2 w-2 rounded-full bg-reggie-red"></span>
+            Marketplace Listings
+          </span>
+        </div>
+
+        <p
+          id="status"
+          class="mx-6 my-6 rounded-xl border border-reggie-border bg-reggie-background p-4 text-sm text-reggie-muted empty:hidden sm:mx-8"
+          role="status"
+        >
+          Loading books...
+        </p>
+
+        <p
+          id="empty"
+          hidden
+          class="m-6 rounded-2xl border border-dashed border-reggie-border bg-reggie-background px-6 py-12 text-center text-sm font-medium text-reggie-muted sm:m-8"
+        >
+          No books are listed for sale right now.
+        </p>
+
+        <div class="overflow-x-auto">
+          <table
+            id="books-table"
+            hidden
+            class="w-full min-w-[850px] border-collapse text-left"
+          >
+            <thead class="border-b border-reggie-border bg-reggie-background">
+              <tr
+                class="[&_th]:px-6 [&_th]:py-4 [&_th]:text-xs [&_th]:font-bold [&_th]:uppercase [&_th]:tracking-wider [&_th]:text-reggie-muted"
+              >
+                <th>Title</th>
+                <th>Author</th>
+                <th>ISBN</th>
+                <th>Price</th>
+                <th>Condition</th>
+              </tr>
+            </thead>
+
+            <tbody
+              id="books-body"
+              class="[&_tr]:border-b [&_tr]:border-reggie-border [&_tr:last-child]:border-b-0 [&_tr]:transition-colors [&_tr:hover]:bg-reggie-background [&_td]:px-6 [&_td]:py-5 [&_td]:text-sm [&_td]:text-reggie-black [&_td:nth-child(3)]:font-mono [&_td:nth-child(3)]:text-xs [&_td:nth-child(3)]:text-reggie-muted [&_td:nth-child(4)]:whitespace-nowrap [&_td:nth-child(4)]:font-bold [&_td:nth-child(4)]:text-reggie-red [&_a]:font-semibold [&_a]:text-reggie-red [&_a]:transition-colors [&_a:hover]:text-reggie-dark-red [&_a:hover]:underline"
+            ></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section
+        class="mt-8 flex flex-col items-start gap-4 rounded-2xl border border-reggie-border bg-white p-6 sm:flex-row sm:items-center"
+      >
+        <div
+          class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-reggie-light-red text-reggie-red"
+        >
+          <svg
+            width="24"
+            height="24"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <circle cx="12" cy="12" r="10" />
+            <path d="M12 16v-4" />
+            <path d="M12 8h.01" />
+          </svg>
+        </div>
+
+        <div>
+          <h3 class="text-sm font-bold text-reggie-black">Marketplace Tip</h3>
+          <p class="mt-1 text-sm leading-relaxed text-reggie-muted">
+            Check your course syllabus for the correct ISBN and textbook edition
+            before purchasing a book.
+          </p>
+        </div>
+      </section>
+
+      <footer
+        class="mt-12 flex flex-col items-center justify-between gap-4 border-t border-reggie-border py-8 sm:flex-row"
+      >
+        <div>
+          <p class="text-sm font-bold text-reggie-black">Reggie Books</p>
+          <p class="mt-1 text-xs text-reggie-muted">
+            Illinois State University
+          </p>
+        </div>
+
+        <p class="text-xs text-reggie-muted">Made for Redbirds.</p>
+      </footer>
     </main>
+
     <script>
       async function loadBooks(url = "/api/books/for-sale") {
         const status = document.getElementById("status");
@@ -127,7 +566,7 @@
       document
         .getElementById("search-author-button")
         .addEventListener("click", searchByAuthor);
-        
+
       document
         .getElementById("search-isbn-button")
         .addEventListener("click", searchByISBN);
