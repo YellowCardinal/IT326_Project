@@ -6,12 +6,13 @@ import java.util.Locale;
 import java.util.Optional;
 
 import org.springframework.stereotype.Service;
-import com.egg.model.Student;
-import com.egg.repository.StudentRepository;
+
 import com.egg.model.Book;
 import com.egg.model.ReportedBook;
+import com.egg.model.Student;
 import com.egg.repository.BookRepository;
 import com.egg.repository.ReportedBookRepository;
+import com.egg.repository.StudentRepository;
 
 @Service
 public class BookService {
@@ -81,6 +82,19 @@ public class BookService {
         .filter(book -> book.author() != null
                 && book.author().toLowerCase(Locale.ROOT).contains(keyword))
         .toList();
+    }
+    
+    public List<BookListing> findBooksByISBN(String isbn, String studentEmail) {
+        if (isbn == null || isbn.isBlank()) {
+            return getBooksForSale(studentEmail);
+        }
+
+        String keyword = isbn.replaceAll("[\\s-]", "");
+
+        return getBooksForSale(studentEmail).stream()
+                .filter(book -> book.isbn() != null
+                        && book.isbn().replaceAll("[\\s-]", "").equalsIgnoreCase(keyword))
+                .toList();
     }
 
         public boolean createBookListing(
